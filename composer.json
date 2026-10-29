@@ -16,7 +16,7 @@
     "minimum-stability": "dev",
     "prefer-stable": true,
     "require": {
-        "php": "^8.0",
+        "php": "^7.4 || ^8.0",
         "se7enxweb/ezpublish-legacy-installer": "^2.0.4",
         "se7enxweb/exponential": "dev-main",
         "ezsystems/ezplatform-kernel": "~1.3",
