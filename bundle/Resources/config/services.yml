@@ -255,13 +255,6 @@ services:
         public: false
         arguments: ["@ezplatform.http_cache.purge_client"]
 
-    ezpublish_legacy.content_exception_handler:
-        class: eZ\Publish\Core\MVC\Legacy\EventListener\APIContentExceptionListener
-        public: false
-        arguments: ["@ezpublish_legacy.content_view_provider", "@ezpublish_legacy.location_view_provider", "@?logger"]
-        tags:
-            - { name: kernel.event_subscriber }
-
     ezpublish_legacy.config.resolver:
         class: eZ\Bundle\EzPublishLegacyBundle\DependencyInjection\Configuration\LegacyConfigResolver
         public: false

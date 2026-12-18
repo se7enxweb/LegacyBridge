@@ -1,6 +1,6 @@
 {
     "name": "se7enxweb/legacy-bridge",
-    "description": "eZ Publish Legacy bridge for Ibexa 5.x / Symfony 7 — PHP 8.3+",
+    "description": "Exponential legacy kernel bridge for the Exponential Platform 6.x line (Ibexa 6, Symfony 8 / 7x Synergy 8), PHP 8.4+",
     "license": "GPL-2.0-or-later",
     "type": "ibexa-bundle",
     "authors": [
@@ -16,14 +16,15 @@
     "minimum-stability": "dev",
     "prefer-stable": true,
     "require": {
-        "php": "^8.3",
+        "php": ">=8.4",
         "se7enxweb/exponential-legacy-installer": "^2.2.5",
         "se7enxweb/exponential": "dev-main",
-        "se7enxweb/ezplatform-xmltext-fieldtype": "5.x-dev",
+        "se7enxweb/ezplatform-xmltext-fieldtype": "6.x-dev",
         "se7enxweb/sevenx_exponential_platform_v5_database_translator": "dev-main",
         "se7enxweb/ngsymfonytools": "v5.0.x-dev",
-        "ibexa/core": "^5.0",
-        "symfony/framework-bundle": "^7.4"
+        "ibexa/core": "~6.0.x-dev",
+        "symfony/framework-bundle": "^8.1",
+        "symfony/templating": "^6.4"
     },
     "require-dev": {
         "friendsofphp/php-cs-fixer": "^3.0",
@@ -42,10 +43,6 @@
         "test": "vendor/bin/phpunit"
     },
     "extra": {
-        "ezpublish-legacy-dir": "ezpublish_legacy",
-        "branch-alias": {
-            "dev-4.x": "4.0.0.x-dev",
-            "dev-5.x": "5.0.0.x-dev"
-        }
+        "ezpublish-legacy-dir": "ezpublish_legacy"
     }
 }
