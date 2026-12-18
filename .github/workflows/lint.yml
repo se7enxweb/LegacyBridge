@@ -1,0 +1,21 @@
+name: Lint
+on: [push, pull_request]
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.3', '8.4', '8.5', '8.6']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: composer
+      - run: php -v | head -1
+      - name: PHP lint
+        run: find bundle mvc -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+      - name: composer validate
+        run: composer validate --no-check-publish --no-check-lock
