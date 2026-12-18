@@ -258,11 +258,13 @@ class Configuration implements EventSubscriberInterface
         $imageVariations = $this->configResolver->getParameter('image_variations');
         foreach ($imageVariations as $aliasName => $aliasSettings) {
             $imageSettings['image.ini/AliasSettings/AliasList'][] = $aliasName;
+            // The Platform's built-in variations ("original", "reference") have no settings (null).
+            $aliasSettings = is_array($aliasSettings) ? $aliasSettings : [];
             if (isset($aliasSettings['reference'])) {
                 $imageSettings["image.ini/$aliasName/Reference"] = $aliasSettings['reference'];
             }
 
-            foreach ($aliasSettings['filters'] as $filterName => $filter) {
+            foreach ($aliasSettings['filters'] ?? [] as $filterName => $filter) {
                 if (!isset($this->options['imagemagick_filters'][$filterName])) {
                     continue;
                 }

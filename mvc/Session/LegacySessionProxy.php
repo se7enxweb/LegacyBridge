@@ -8,6 +8,8 @@ namespace eZ\Publish\Core\MVC\Legacy\Session;
 
 use Symfony\Component\HttpFoundation\Session\Storage\Proxy\AbstractProxy;
 use SessionHandlerInterface;
+use SessionIdInterface;
+use SessionUpdateTimestampHandlerInterface;
 use Closure;
 use ezpEvent;
 use eZDB;
@@ -17,7 +19,7 @@ use eZSession;
  * Session handler proxy for legacy.
  * Ensures that appropriate legacy session events are triggered whenever needed.
  */
-class LegacySessionProxy extends AbstractProxy implements SessionHandlerInterface
+class LegacySessionProxy extends AbstractProxy implements SessionHandlerInterface, SessionIdInterface, SessionUpdateTimestampHandlerInterface
 {
     /**
      * @var callable
@@ -47,7 +49,7 @@ class LegacySessionProxy extends AbstractProxy implements SessionHandlerInterfac
         return $closure();
     }
 
-    public function open($savePath, $sessionName)
+    public function open($savePath, $sessionName): bool
     {
         $return = (bool)$this->sessionHandler->open($savePath, $sessionName);
 
@@ -58,24 +60,24 @@ class LegacySessionProxy extends AbstractProxy implements SessionHandlerInterfac
         return $return;
     }
 
-    public function close()
+    public function close(): bool
     {
         $this->active = false;
 
         return (bool)$this->sessionHandler->close();
     }
 
-    public function read($sessionId)
+    public function read($sessionId): string|false
     {
         return (string)$this->sessionHandler->read($sessionId);
     }
 
-    public function write($sessionId, $data)
+    public function write($sessionId, $data): bool
     {
         return (bool)$this->sessionHandler->write($sessionId, $data);
     }
 
-    public function destroy($sessionId)
+    public function destroy($sessionId): bool
     {
         $this->getLegacyKernel()->runCallback(
             static function () use ($sessionId) {
@@ -84,10 +86,10 @@ class LegacySessionProxy extends AbstractProxy implements SessionHandlerInterfac
             false
         );
 
-        return $this->sessionHandler->destroy($sessionId);
+        return (bool)$this->sessionHandler->destroy($sessionId);
     }
 
-    public function gc($maxlifetime)
+    public function gc($maxlifetime): int|false
     {
         $sessionHandler = $this->sessionHandler;
 
@@ -105,5 +107,34 @@ class LegacySessionProxy extends AbstractProxy implements SessionHandlerInterfac
             },
             false
         );
+    }
+
+    /**
+     * A new session id, as Symfony's SessionHandlerProxy creates it. PHP 8.6 warns about a
+     * session handler class without create_sid() and validateId(); PHP 9 will require them.
+     */
+    public function create_sid(): string
+    {
+        return session_create_id() ?: throw new \RuntimeException('Unable to create a session ID.');
+    }
+
+    /**
+     * Whether a session with this id exists (asked by PHP in session.use_strict_mode), as the
+     * wrapped handler answers it; a handler that cannot tell accepts the id.
+     */
+    public function validateId($sessionId): bool
+    {
+        return !$this->sessionHandler instanceof SessionUpdateTimestampHandlerInterface
+            || $this->sessionHandler->validateId($sessionId);
+    }
+
+    /**
+     * Updates the timestamp of an unchanged session (session.lazy_write).
+     */
+    public function updateTimestamp($sessionId, $data): bool
+    {
+        return $this->sessionHandler instanceof SessionUpdateTimestampHandlerInterface
+            ? $this->sessionHandler->updateTimestamp($sessionId, $data)
+            : $this->write($sessionId, $data);
     }
 }
