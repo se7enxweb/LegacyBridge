@@ -44,7 +44,7 @@ PHP 8.0 or newer (`^8.0`); CI lints on PHP 8.0 to 8.6.
 
 - Composer package name on this branch: `se7enxweb/legacy-bridge`
 - Branch alias: `dev-3.x` -> `3.0.x-dev`
-- Releases of this line: `3.0.0.1` to `3.0.0.25`, then `v3.0.0.26` to `v3.0.0.37`
+- Releases of this line: `3.0.0.1` to `3.0.0.25`, then `v3.0.0.26` to `v3.0.0.39`
 
 ## Installation
 
@@ -54,7 +54,7 @@ distribution (branch `3.x`), which already requires and configures the bridge.
 To add the bridge to an existing project of this line:
 
 ```bash
-composer require se7enxweb/legacy-bridge:^3.0.0.37
+composer require se7enxweb/legacy-bridge:^3.0.0.39
 ```
 
 Register the bundle in `config/bundles.php`:
@@ -84,7 +84,7 @@ Upgrade notes: [doc/upgrade](doc/upgrade).
 | [`6.x`](https://github.com/se7enxweb/LegacyBridge/tree/6.x) | `se7enxweb/legacy-bridge:6.x-dev` | Exponential Platform Legacy 6 / Nexus 6 (Ibexa 6 kernel) | 8.1 | 8.4+ | current (default branch) |
 | [`5.x`](https://github.com/se7enxweb/LegacyBridge/tree/5.x) | `se7enxweb/legacy-bridge:^5.0.15` | Exponential Platform Legacy 5 (Ibexa 5 kernel) | 7.4 | 8.3+ | maintained |
 | [`4.x`](https://github.com/se7enxweb/LegacyBridge/tree/4.x) | `se7enxweb/legacy-bridge:^4.0.0.8` | Exponential Platform Legacy 4.6 | 5.4 | 7.4 - 8.x | maintained |
-| **[`3.x`](https://github.com/se7enxweb/LegacyBridge/tree/3.x)** (this branch) | `se7enxweb/legacy-bridge:^3.0.0.37` | Exponential Platform Legacy 3.3 (kernel 1.3) | 5.4 | 8.0+ | maintained |
+| **[`3.x`](https://github.com/se7enxweb/LegacyBridge/tree/3.x)** (this branch) | `se7enxweb/legacy-bridge:^3.0.0.39` | Exponential Platform Legacy 3.3 (kernel 1.3) | 5.4 | 8.0+ | maintained |
 | [`master`](https://github.com/se7enxweb/LegacyBridge/tree/master) | `se7enxweb/legacy-bridge:^2.1` | Exponential Platform Legacy 2.5 (kernel 7.5) | 3.4 | 7.1.3+, 8.1 - 8.2 | maintained |
 | [`1.5`](https://github.com/se7enxweb/LegacyBridge/tree/1.5) | `se7enxweb/legacy-bridge:~1.5.0` | eZ Platform 1.13 LTS (kernel 6.13) | 2.x / 3.x | 5.x / 7.x | historical |
 | [`1.4`](https://github.com/se7enxweb/LegacyBridge/tree/1.4) | `se7enxweb/legacy-bridge:~1.4.0` | eZ Platform 1.11 - 1.13 (kernel 6.11+) | 2.x / 3.x | 5.x / 7.x | historical |
