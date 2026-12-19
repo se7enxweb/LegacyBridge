@@ -24,7 +24,7 @@
         "se7enxweb/ngsymfonytools": "v5.0.x-dev",
         "se7enxweb/exponential-platform-dxp-core": "^6.0.0.2",
         "symfony/templating": "^6.4",
-        "se7enxweb/synergy": "~8.2.4"
+        "se7enxweb/synergy": "~8.2.5"
     },
     "require-dev": {
         "friendsofphp/php-cs-fixer": "^3.0",
