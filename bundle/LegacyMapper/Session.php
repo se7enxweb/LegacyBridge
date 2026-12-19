@@ -8,6 +8,7 @@ namespace eZ\Bundle\EzPublishLegacyBundle\LegacyMapper;
 
 use eZ\Publish\Core\MVC\Legacy\Event\PreBuildKernelEvent;
 use eZ\Publish\Core\MVC\Legacy\LegacyEvents;
+use eZ\Publish\Core\MVC\Legacy\Session\LegacyRequestSessionStorage;
 use eZ\Publish\Core\MVC\Symfony\RequestStackAware;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
@@ -26,7 +27,7 @@ class Session implements EventSubscriberInterface
     private $session;
 
     /**
-     * @var \Symfony\Component\HttpFoundation\Session\Storage\SessionStorageInterface
+     * @var \Symfony\Component\HttpFoundation\Session\Storage\SessionStorageInterface|null
      */
     private $sessionStorage;
 
@@ -35,7 +36,14 @@ class Session implements EventSubscriberInterface
      */
     private $sessionStorageKey;
 
-    public function __construct(SessionStorageInterface $sessionStorage, $sessionStorageKey, SessionInterface $session = null)
+    /**
+     * @param \Symfony\Component\HttpFoundation\Session\Storage\SessionStorageInterface|null $sessionStorage
+     *        Null when the session is disabled. With "framework.session.storage_factory_id" it is the
+     *        request bound storage, and $session is null.
+     * @param string $sessionStorageKey
+     * @param \Symfony\Component\HttpFoundation\Session\SessionInterface|null $session
+     */
+    public function __construct(?SessionStorageInterface $sessionStorage, $sessionStorageKey, SessionInterface $session = null)
     {
         $this->sessionStorage = $sessionStorage;
         $this->sessionStorageKey = $sessionStorageKey;
@@ -65,11 +73,17 @@ class Session implements EventSubscriberInterface
             'has_previous' => false,
             'storage' => false,
         ];
-        if (isset($this->session)) {
+        $session = $this->session;
+        if ($session === null && $this->sessionStorage instanceof LegacyRequestSessionStorage && $this->sessionStorage->hasSession()) {
+            // A storage factory configures the session: it is the session of the main request.
+            $session = $this->sessionStorage;
+        }
+
+        if (isset($session, $this->sessionStorage)) {
             $request = $this->getCurrentRequest();
             $sessionInfos['configured'] = true;
-            $sessionInfos['name'] = $this->session->getName();
-            $sessionInfos['started'] = $this->session->isStarted();
+            $sessionInfos['name'] = $session->getName();
+            $sessionInfos['started'] = $session->isStarted();
             $sessionInfos['namespace'] = $this->sessionStorageKey;
             $sessionInfos['has_previous'] = isset($request) ? $request->hasPreviousSession() : false;
             $sessionInfos['storage'] = $this->sessionStorage;
