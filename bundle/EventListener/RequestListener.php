@@ -82,7 +82,7 @@ class RequestListener implements EventSubscriberInterface
             if ($token instanceof LegacyToken &&
                 $token->getUser() instanceof User &&
                 $token->getUser()->getAPIUserReference()->getUserId() === $legacyUserId &&
-                $this->repository->getCurrentUserReference()->getUserId() === $legacyUserId
+                $this->repository->getPermissionResolver()->getCurrentUserReference()->getUserId() === $legacyUserId
             ) {
                 // All seems ok, we can skip loading anything here
                 return;
@@ -90,7 +90,7 @@ class RequestListener implements EventSubscriberInterface
 
             // Load user and set as current
             $apiUser = $this->repository->getUserService()->loadUser($legacyUserId);
-            $this->repository->setCurrentUser($apiUser);
+            $this->repository->getPermissionResolver()->setCurrentUserReference($apiUser);
 
             if ($token instanceof TokenInterface) {
                 $token->setUser(new User($apiUser));
