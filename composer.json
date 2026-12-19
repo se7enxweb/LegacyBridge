@@ -42,7 +42,7 @@
     "extra": {
         "ezpublish-legacy-dir": "ezpublish_legacy",
         "branch-alias": {
-            "dev-3.x": "3.0.x-dev"
+            "dev-4.x": "4.0.0.x-dev"
         }
     }
 }
