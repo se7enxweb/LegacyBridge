@@ -7,6 +7,7 @@
 namespace eZ\Bundle\EzPublishLegacyBundle\Tests\EventListener;
 
 use PHPUnit\Framework\TestCase;
+use eZ\Publish\API\Repository\PermissionResolver;
 use eZ\Publish\API\Repository\Repository;
 use eZ\Publish\API\Repository\UserService;
 use eZ\Publish\API\Repository\Values\User\User;
@@ -76,10 +77,15 @@ class RequestListenerTest extends TestCase
             ->method('loadUser')
             ->with($userId)
             ->will($this->returnValue($apiUser));
-        $this->repository
+        $permissionResolver = $this->createMock(PermissionResolver::class);
+        $permissionResolver
             ->expects($this->once())
-            ->method('setCurrentUser')
+            ->method('setCurrentUserReference')
             ->with($apiUser);
+        $this->repository
+            ->expects($this->any())
+            ->method('getPermissionResolver')
+            ->will($this->returnValue($permissionResolver));
 
         $session = $this->createMock(SessionInterface::class);
         $request = $this->createMock(Request::class);
