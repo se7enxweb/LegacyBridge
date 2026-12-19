@@ -22,9 +22,9 @@
         "se7enxweb/ezplatform-xmltext-fieldtype": "^6.0",
         "se7enxweb/sevenx_exponential_platform_v5_database_translator": "dev-main",
         "se7enxweb/ngsymfonytools": "v5.0.x-dev",
-        "ibexa/core": "^6.0",
-        "symfony/framework-bundle": "^8.1",
-        "symfony/templating": "^6.4"
+        "se7enxweb/exponential-platform-dxp-core": "^6.0.0.2",
+        "symfony/templating": "^6.4",
+        "se7enxweb/synergy": "~8.2.4"
     },
     "require-dev": {
         "friendsofphp/php-cs-fixer": "^3.0",
