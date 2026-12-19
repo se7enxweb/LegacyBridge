@@ -14,7 +14,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
  */
 class RelatedSiteAccessesCleanupPass implements CompilerPassInterface
 {
-    public function process(ContainerBuilder $container)
+    public function process(ContainerBuilder $container): void
     {
         // Support both Ibexa 4.x (ibexa.*) and eZPlatform 3.x (ezpublish.*) parameter names.
         $resolverService = $container->hasAlias('ibexa.config.resolver') || $container->hasDefinition('ibexa.config.resolver')

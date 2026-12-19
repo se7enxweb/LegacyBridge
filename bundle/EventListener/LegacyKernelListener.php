@@ -28,7 +28,7 @@ class LegacyKernelListener implements EventSubscriberInterface
         $this->eventDispatcher = $eventDispatcher;
     }
 
-    public static function getSubscribedEvents()
+    public static function getSubscribedEvents(): array
     {
         return [
             LegacyEvents::PRE_RESET_LEGACY_KERNEL => 'onKernelReset',

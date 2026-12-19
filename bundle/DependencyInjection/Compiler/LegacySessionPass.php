@@ -15,7 +15,7 @@ use Symfony\Component\DependencyInjection\Reference;
  */
 class LegacySessionPass implements CompilerPassInterface
 {
-    public function process(ContainerBuilder $container)
+    public function process(ContainerBuilder $container): void
     {
         // Symfony 5.4+ storage_factory_id does not register a 'session.storage' alias.
         // Create one pointing to the concrete storage so legacy services can depend on it.

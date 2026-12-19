@@ -51,7 +51,7 @@ class LegacyBundles implements EventSubscriberInterface
         $this->enabled = (bool)$isEnabled;
     }
 
-    public static function getSubscribedEvents()
+    public static function getSubscribedEvents(): array
     {
         return [
             LegacyEvents::PRE_BUILD_LEGACY_KERNEL => ['onBuildKernel', 128],

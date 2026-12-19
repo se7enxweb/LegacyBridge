@@ -33,7 +33,7 @@ class LegacyWrapperInstallCommand extends Command
         $this->legacyRootDir = $legacyRootDir;
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
             ->setName('exponential:legacy:assets-install')

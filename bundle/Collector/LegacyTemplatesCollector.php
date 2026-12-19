@@ -31,7 +31,7 @@ class LegacyTemplatesCollector extends DataCollector
         $this->data = ['legacyTemplates' => TemplateDebugInfo::getLegacyTemplatesList($this->legacyKernel)];
     }
 
-    public function getName()
+    public function getName(): string
     {
         return 'ezpublish_legacy.templates';
     }
@@ -46,7 +46,7 @@ class LegacyTemplatesCollector extends DataCollector
         return $this->data['legacyTemplates'];
     }
 
-    public function reset()
+    public function reset(): void
     {
         $this->data = ['legacyTemplates' => []];
     }

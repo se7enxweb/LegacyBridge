@@ -23,7 +23,7 @@ class ConfigScopeListener implements EventSubscriberInterface
         $this->kernelLoader = $kernelLoader;
     }
 
-    public static function getSubscribedEvents()
+    public static function getSubscribedEvents(): array
     {
         return [
             MVCEvents::CONFIG_SCOPE_CHANGE => 'onConfigScopeChange',

@@ -21,7 +21,7 @@ class RoutingPass implements CompilerPassInterface
      */
     private const SITEACCESS_GROUPS_PARAMETERS = ['ibexa.site_access.groups', 'ezpublish.siteaccess.groups'];
 
-    public function process(ContainerBuilder $container)
+    public function process(ContainerBuilder $container): void
     {
         $this->configureFallbackRouter($container);
 

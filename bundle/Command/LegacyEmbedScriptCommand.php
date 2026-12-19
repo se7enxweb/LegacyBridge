@@ -27,7 +27,7 @@ class LegacyEmbedScriptCommand extends Command
         $this->legacyKernel = $legacyKernel;
     }
 
-    protected function configure()
+    protected function configure(): void
     {
         $this
             ->setName('exponential:legacy:script')

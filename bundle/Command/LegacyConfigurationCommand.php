@@ -43,7 +43,7 @@ class LegacyConfigurationCommand extends Command
         $this->configurationConverter = $configurationConverter;
         $this->configurationDumper = $configurationDumper;
     }
-    protected function configure()
+    protected function configure(): void
     {
         $this
             ->setName('exponential:legacy:configure')

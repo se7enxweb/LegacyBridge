@@ -24,7 +24,7 @@ class LegacyInitCommand extends Command
         parent::__construct();
         $this->filesystem = $filesystem;
     }
-    protected function configure()
+    protected function configure(): void
     {
         $this
             ->setName('exponential:legacy:init')

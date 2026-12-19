@@ -29,7 +29,7 @@ class LegacySrcSymlinkCommand extends Command
         $this->filesystem = $filesystem;
         $this->legacyRootDir = $legacyRootDir;
     }
-    protected function configure()
+    protected function configure(): void
     {
         $this
             ->setName('exponential:legacy:symlink')

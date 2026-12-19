@@ -42,7 +42,7 @@ class Session implements EventSubscriberInterface
         $this->session = $session;
     }
 
-    public static function getSubscribedEvents()
+    public static function getSubscribedEvents(): array
     {
         return [
             LegacyEvents::PRE_BUILD_LEGACY_KERNEL => ['onBuildKernelHandler', 128],

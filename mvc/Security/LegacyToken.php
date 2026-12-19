@@ -7,6 +7,7 @@
 namespace eZ\Publish\Core\MVC\Legacy\Security;
 
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
  * Security token for legacy mode usage.
@@ -36,14 +37,19 @@ class LegacyToken implements TokenInterface
         [$this->innerToken] = $data;
     }
 
-    public function __toString()
+    public function __toString(): string
     {
         return $this->innerToken->__toString();
     }
 
     public function getRoles(): array
     {
-        return $this->innerToken->getRoles();
+        return $this->innerToken->getRoleNames();
+    }
+
+    public function getRoleNames(): array
+    {
+        return $this->innerToken->getRoleNames();
     }
 
     public function getUserIdentifier(): string
@@ -51,12 +57,12 @@ class LegacyToken implements TokenInterface
         return $this->innerToken->getUserIdentifier();
     }
 
-    public function getUser()
+    public function getUser(): ?UserInterface
     {
         return $this->innerToken->getUser();
     }
 
-    public function setUser($user)
+    public function setUser($user): void
     {
         $this->innerToken->setUser($user);
     }
@@ -66,27 +72,27 @@ class LegacyToken implements TokenInterface
         $this->innerToken->eraseCredentials();
     }
 
-    public function getAttributes()
+    public function getAttributes(): array
     {
         return $this->innerToken->getAttributes();
     }
 
-    public function setAttributes(array $attributes)
+    public function setAttributes(array $attributes): void
     {
         $this->innerToken->setAttributes($attributes);
     }
 
-    public function hasAttribute($name)
+    public function hasAttribute($name): bool
     {
         return $this->innerToken->hasAttribute($name);
     }
 
-    public function getAttribute($name)
+    public function getAttribute($name): mixed
     {
         return $this->innerToken->getAttribute($name);
     }
 
-    public function setAttribute($name, $value)
+    public function setAttribute($name, $value): void
     {
         $this->innerToken->setAttribute($name, $value);
     }

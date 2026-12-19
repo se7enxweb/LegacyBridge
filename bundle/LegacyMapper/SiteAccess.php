@@ -32,7 +32,7 @@ class SiteAccess implements EventSubscriberInterface
         $this->siteAccess = $siteAccess;
     }
 
-    public static function getSubscribedEvents()
+    public static function getSubscribedEvents(): array
     {
         return [
             LegacyEvents::PRE_BUILD_LEGACY_KERNEL_WEB => ['onBuildKernelWebHandler', 128],
