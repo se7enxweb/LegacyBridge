@@ -7,10 +7,12 @@
 namespace eZ\Bundle\EzPublishLegacyBundle\Controller;
 
 use Ibexa\Core\MVC\Symfony\Controller\Controller;
+use Symfony\Component\HttpKernel\Attribute\AsController;
 use eZ\Publish\Core\MVC\Legacy\Kernel\Loader;
 use ezpKernelRest;
 use Symfony\Component\HttpFoundation\Response;
 
+#[AsController]
 class LegacyRestController extends Controller
 {
     /**

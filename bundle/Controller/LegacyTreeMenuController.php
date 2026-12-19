@@ -7,9 +7,11 @@
 namespace eZ\Bundle\EzPublishLegacyBundle\Controller;
 
 use Ibexa\Core\MVC\Symfony\Controller\Controller;
+use Symfony\Component\HttpKernel\Attribute\AsController;
 use eZ\Publish\Core\MVC\Legacy\Kernel\Loader;
 use Symfony\Component\HttpFoundation\Response;
 
+#[AsController]
 class LegacyTreeMenuController extends Controller
 {
     /**
