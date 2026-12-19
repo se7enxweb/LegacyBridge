@@ -43,6 +43,9 @@
         "test": "vendor/bin/phpunit"
     },
     "extra": {
-        "ezpublish-legacy-dir": "ezpublish_legacy"
+        "ezpublish-legacy-dir": "ezpublish_legacy",
+        "branch-alias": {
+            "dev-6.x": "6.0.x-dev"
+        }
     }
 }
