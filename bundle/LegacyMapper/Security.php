@@ -92,6 +92,9 @@ class Security implements EventSubscriberInterface
         $event->getLegacyKernel()->runCallback(
             static function () use ($userId) {
                 $legacyUser = eZUser::fetch($userId);
+                if ($legacyUser === null) {
+                    return;
+                }
                 eZUser::setCurrentlyLoggedInUser($legacyUser, $legacyUser->attribute('contentobject_id'), eZUser::NO_SESSION_REGENERATE);
             },
             false,
