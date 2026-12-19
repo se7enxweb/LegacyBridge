@@ -9,6 +9,7 @@ namespace eZ\Bundle\EzPublishLegacyBundle\DependencyInjection\Compiler;
 use eZ\Bundle\EzPublishLegacyBundle\Routing\DefaultRouter;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Reference;
 
 /**
  * Pass modifying the default router to inject legacy aware routes, and telling the legacy fallback router which
@@ -25,21 +26,20 @@ class RoutingPass implements CompilerPassInterface
     {
         $this->configureFallbackRouter($container);
 
-        if (!$container->hasDefinition('router.default')) {
+        // The platform's default router decorates router.default and is final, so the legacy aware router
+        // decorates it in turn (or router.default itself when the platform router is not there).
+        $decorated = $container->hasDefinition('ibexa.routing.default_router') ? 'ibexa.routing.default_router' : 'router.default';
+        if (!$container->hasDefinition($decorated)) {
             return;
         }
 
-        $container->getDefinition('router.default')
-            ->setClass(DefaultRouter::class)
-            ->addMethodCall(
-                'setLegacyAwareRoutes',
-                ['%ezpublish.default_router.legacy_aware_routes%']
-            );
-
-        if ($container->hasDefinition('ezpublish_rest.templated_router')) {
-            $container->getDefinition('ezpublish_rest.templated_router')
-                ->setClass(DefaultRouter::class);
-        }
+        $container->register('ezpublish_legacy.routing.default_router', DefaultRouter::class)
+            ->setDecoratedService($decorated)
+            ->setArguments([
+                new Reference('ezpublish_legacy.routing.default_router.inner'),
+                new Reference('ibexa.config.resolver'),
+            ])
+            ->addMethodCall('setLegacyAwareRoutes', ['%ezpublish.default_router.legacy_aware_routes%']);
     }
 
     private function configureFallbackRouter(ContainerBuilder $container): void

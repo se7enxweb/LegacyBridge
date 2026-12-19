@@ -10,6 +10,7 @@ use Closure;
 use Ibexa\Contracts\Core\Repository\Exceptions\InvalidArgumentException;
 use eZUser;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
+use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\VoterInterface;
 use Ibexa\Core\MVC\Symfony\Security\Authorization\Attribute as AuthorizationAttribute;
 
@@ -47,10 +48,10 @@ class VoterDecorator implements VoterInterface
      *
      * @return int
      */
-    public function vote(TokenInterface $token, mixed $object, array $attributes): int
+    public function vote(TokenInterface $token, mixed $object, array $attributes, ?Vote $vote = null): int
     {
         try {
-            return $this->innerVoter->vote($token, $object, $attributes);
+            return $this->innerVoter->vote($token, $object, $attributes, $vote);
         } catch (InvalidArgumentException $e) {
             $legacyResult = $this->voteLegacy($token, $object, $attributes);
             if ($legacyResult === static::ACCESS_ABSTAIN) {

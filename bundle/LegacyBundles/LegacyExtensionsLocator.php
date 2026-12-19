@@ -7,7 +7,7 @@
 namespace eZ\Bundle\EzPublishLegacyBundle\LegacyBundles;
 
 use DirectoryIterator;
-use Symfony\Component\HttpKernel\Bundle\BundleInterface;
+use Symfony\Component\DependencyInjection\Kernel\BundleInterface;
 
 class LegacyExtensionsLocator implements LegacyExtensionsLocatorInterface
 {
