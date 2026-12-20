@@ -10,6 +10,7 @@ use eZ\Bundle\EzPublishLegacyBundle\DependencyInjection\Compiler\ControllerBaseC
 use eZ\Bundle\EzPublishLegacyBundle\DependencyInjection\Compiler\PageServicePass;
 use eZ\Bundle\EzPublishLegacyBundle\DependencyInjection\Compiler\RememberMeListenerPass;
 use eZ\Bundle\EzPublishLegacyBundle\DependencyInjection\Compiler\LegacyBundlesPass;
+use eZ\Bundle\EzPublishLegacyBundle\DependencyInjection\Compiler\LegacyPublicServicesPass;
 use eZ\Bundle\EzPublishLegacyBundle\DependencyInjection\Compiler\LegacySessionPass;
 use eZ\Bundle\EzPublishLegacyBundle\DependencyInjection\Compiler\RelatedSiteAccessesCleanupPass;
 use eZ\Bundle\EzPublishLegacyBundle\DependencyInjection\Compiler\RequestIndexListenerPass;
@@ -58,6 +59,7 @@ class EzPublishLegacyBundle extends Bundle
         $container->addCompilerPass(new PageServicePass());
         $container->addCompilerPass(new RequestIndexListenerPass());
         $container->addCompilerPass(new SecurityListenerPass());
+        $container->addCompilerPass(new LegacyPublicServicesPass());
 
         /** @var \Symfony\Bundle\SecurityBundle\DependencyInjection\SecurityExtension $securityExtension */
         $securityExtension = $container->getExtension('security');
