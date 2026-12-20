@@ -20,7 +20,7 @@
         "se7enxweb/exponential-legacy-installer": "^2.2.5",
         "se7enxweb/exponential": "dev-main",
         "se7enxweb/ezplatform-xmltext-fieldtype": "^6.0",
-        "se7enxweb/sevenx_exponential_platform_v5_database_translator": "dev-main",
+        "se7enxweb/sevenx_exponential_platform_v5_database_translator": "^1.0.2",
         "se7enxweb/ngsymfonytools": "v5.0.x-dev",
         "se7enxweb/exponential-platform-dxp-core": "^6.0.0.2",
         "symfony/templating": "^6.4",
