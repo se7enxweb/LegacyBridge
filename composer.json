@@ -23,7 +23,7 @@
         "se7enxweb/ezplatform-xmltext-fieldtype": "^2.0",
         "symfony/framework-bundle": "^5.4",
         "se7enxweb/ngsymfonytools": "^4.0",
-        "se7enxweb/richtext-datatype-bundle": "2.0.x-dev"
+        "se7enxweb/richtext-datatype-bundle": "~3.0.0"
     },
     "require-dev": {
         "friendsofphp/php-cs-fixer": "^3.0",
