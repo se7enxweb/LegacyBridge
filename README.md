@@ -33,16 +33,20 @@ From this branch's `composer.json`:
 |---|---|
 | `php` | `^7.4 \|\| ^8.0` |
 | `se7enxweb/ezpublish-legacy-installer` | `^2.0.4` |
-| `se7enxweb/exponential` | `dev-main` |
+| `se7enxweb/exponential` | `^6.0.14` |
 | `ezsystems/ezplatform-kernel` | `~1.3` |
 | `se7enxweb/ezplatform-xmltext-fieldtype` | `^4.0` |
 | `symfony/framework-bundle` | `^5.4` |
 
 PHP 7.4 or PHP 8 (`^7.4 || ^8.0`).
 
+The released Exponential kernel (6.0.14) needs PHP 8.1 or later. On PHP 7.4 and 8.0 the
+kernel comes from its `main` branch (aliased `6.0.x-dev`), which the same constraint accepts
+when the project allows `minimum-stability: dev`.
+
 - Composer package name on this branch: `se7enxweb/legacy-bridge`
 - Branch alias: `dev-3.x` -> `3.0.x-dev`
-- Releases of this line: `v4.0.0.0` to `v4.0.0.8`
+- Releases of this line: `v4.0.0.0` to `v4.0.0.9`
 
 ## Installation
 
