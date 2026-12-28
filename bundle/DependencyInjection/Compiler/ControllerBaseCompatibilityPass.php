@@ -45,6 +45,8 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
  */
 class ControllerBaseCompatibilityPass implements CompilerPassInterface
 {
+    private const LEGACY_GLOBAL_HELPER = 'ezpublish.templating.global_helper.legacy';
+
     private const SERVICE_MAP = [
         // Abstract parent services
         'ezpublish.controller.base' => 'Ibexa\Core\MVC\Symfony\Controller\Controller',
@@ -115,6 +117,13 @@ class ControllerBaseCompatibilityPass implements CompilerPassInterface
                 // This covers ibexa.persistence.connection which may be registered only as alias.
                 $container->setAlias($legacyId, $ibexaId);
             }
+        }
+
+        // The "ibexa" variable of Twig has to be the helper of the bridge, which adds "ibexa.legacy".
+        if ($container->hasDefinition(self::LEGACY_GLOBAL_HELPER) && $container->has('ibexa.templating.global_helper')) {
+            $isPublic = $container->hasAlias('ibexa.templating.global_helper')
+                && $container->getAlias('ibexa.templating.global_helper')->isPublic();
+            $container->setAlias('ibexa.templating.global_helper', self::LEGACY_GLOBAL_HELPER)->setPublic($isPublic);
         }
 
         foreach (self::PARAMETER_MAP as $legacyParam => $ibexaParam) {
