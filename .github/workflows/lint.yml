@@ -53,6 +53,9 @@ jobs:
           composer dump-autoload --no-plugins --no-scripts
       - name: Changes made through the Platform
         working-directory: project
+        env:
+          # The deprecation messages come from the 3.3 core on PHP 8.4, not from this package
+          SYMFONY_DEPRECATIONS_HELPER: disabled=1
         run: |
           for test in EventListener/PlatformChangesSubscriberTest Cache/PlatformChangesCollectorTest DependencyInjection/Compiler/PlatformChangesPassTest; do
             phpunit --no-configuration --bootstrap vendor/autoload.php "vendor/se7enxweb/legacy-bridge/bundle/Tests/$test.php" || exit 1
