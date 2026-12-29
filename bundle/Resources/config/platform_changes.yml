@@ -1,0 +1,34 @@
+parameters:
+    # Above this number of contents or locations, one change clears all cached pages of Exponential at once, and its
+    # search index is updated by Exponential's cronjobs (indexcontent.php) instead of at once.
+    ezpublish_legacy.platform_changes.limit: 100
+
+services:
+    ezpublish_legacy.platform_changes.updater:
+        class: eZ\Bundle\EzPublishLegacyBundle\Cache\LegacyCacheUpdater
+        public: false
+        arguments:
+            - "@ezpublish_legacy.kernel"
+            - "@ezpublish_legacy.persistence_cache_purger"
+            - "@ezpublish_legacy.switchable_http_cache_purger"
+            - "%ezpublish_legacy.platform_changes.limit%"
+            - "@?logger"
+
+    ezpublish_legacy.platform_changes.collector:
+        class: eZ\Bundle\EzPublishLegacyBundle\Cache\PlatformChangesCollector
+        public: false
+        arguments:
+            - "@ezpublish_legacy.platform_changes.updater"
+            - "@ezpublish.api.storage_engine.legacy.connection"
+            - "%ezpublish_legacy.root_dir%"
+            - "@?logger"
+
+    ezpublish_legacy.platform_changes.slot:
+        class: eZ\Bundle\EzPublishLegacyBundle\SignalSlot\PlatformChangesSlot
+        public: false
+        arguments:
+            - "@ezpublish_legacy.platform_changes.collector"
+            - "@ezpublish.api.persistence_handler"
+        tags:
+            - { name: ezpublish.api.slot, signal: '*' }
+            - { name: kernel.event_subscriber }
