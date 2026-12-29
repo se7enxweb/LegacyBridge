@@ -19,3 +19,33 @@ jobs:
         run: find bundle mvc -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
       - name: composer validate
         run: composer validate --no-check-publish --no-check-lock
+
+  unit:
+    name: Unit tests, PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.3', '8.4']
+    env:
+      COMPOSER_ROOT_VERSION: 4.0.x-dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          extensions: gd, curl, intl, xsl, xml, mbstring, pdo_sqlite, sqlite3
+          tools: composer
+      # The tools in require-dev belong to older PHP versions; without plugins no project files are written.
+      - name: Install
+        run: |
+          composer config -g github-oauth.github.com "${{ github.token }}"
+          composer remove --dev --no-update friendsofphp/php-cs-fixer matthiasnoback/symfony-dependency-injection-test mikey179/vfsstream
+          composer require --dev --no-update phpunit/phpunit:^9.6
+          composer update --no-interaction --no-progress --no-plugins --no-scripts
+      - name: Changes made through the Platform
+        run: |
+          for test in EventListener/PlatformChangesSubscriberTest Cache/PlatformChangesCollectorTest DependencyInjection/Compiler/PlatformChangesPassTest; do
+            vendor/bin/phpunit --no-configuration --bootstrap vendor/autoload.php "bundle/Tests/$test.php" || exit 1
+          done
