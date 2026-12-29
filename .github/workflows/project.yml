@@ -46,7 +46,7 @@ jobs:
           extensions: gd, curl, intl, xsl, xml, mbstring, ctype, iconv, zip, fileinfo, pdo_mysql, mysqli, pdo_sqlite, sqlite3
           ini-values: memory_limit=-1, date.timezone=UTC
           coverage: none
-          tools: composer:v2, phpunit:9.6
+          tools: composer:v2, phpunit:8.5
       - name: Install the project, with the bridge of this checkout
         working-directory: project
         run: |
@@ -55,11 +55,17 @@ jobs:
           composer install --no-progress --no-scripts
           rsync -a --delete --exclude=.git ../bridge/ vendor/se7enxweb/legacy-bridge/
           composer dump-autoload --no-scripts
+      # In a folder of their own, without the Symfony packages they ask for: the tests use those of the project
+      - name: Packages for the tests
+        run: |
+          mkdir test-packages && cd test-packages
+          echo '{"replace": {"symfony/config": "3.4.47", "symfony/dependency-injection": "3.4.47", "symfony/yaml": "3.4.47"}}' > composer.json
+          composer require --no-progress matthiasnoback/symfony-dependency-injection-test:~4.2.1 mikey179/vfsstream:^1.6.13
       - name: Unit tests of the bridge
         working-directory: project/ezpublish_legacy
         run: |
           bridge=../vendor/se7enxweb/legacy-bridge
-          printf '<?php\nrequire "%s/vendor/autoload.php";\nrequire "%s/ezpublish_legacy/autoload.php";\n' "$PWD/.." "$PWD/.." > ../var/phpunit.php
+          printf '<?php\nrequire "%s/vendor/autoload.php";\nrequire "%s/ezpublish_legacy/autoload.php";\nrequire "%s/test-packages/vendor/autoload.php";\n' "$PWD/.." "$PWD/.." "$PWD/../.." > ../var/phpunit.php
           phpunit --no-configuration --bootstrap ../var/phpunit.php $bridge/bundle
           phpunit --no-configuration --bootstrap ../var/phpunit.php $bridge/mvc
       - name: Build the container
