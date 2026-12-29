@@ -11,9 +11,10 @@ Platform's API, whether the change comes from a controller, the administration i
    and then updates the search index. After a rollback the notes are dropped.
 3. The Platform's HTTP cache is cleared afterwards, because its pages may be built from Exponential's caches.
 
-An error while clearing is written to the log. The change itself is saved and does not fail. What could not be cleared
-is tried once more at the end of the request, command or message. If that fails too, the log has a second line; run the
-command below then.
+The change itself is saved by then and does not fail. If another process is writing to the database at the same moment,
+the bridge tries again for up to ten seconds. After that, and after any other error, it writes a line to the log with
+the ids of the content concerned and the command that repairs it, and tries once more at the end of the request, command
+or message. If that fails too, the log has a second line; run the command then.
 
 ## Users and rights
 

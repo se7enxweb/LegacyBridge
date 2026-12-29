@@ -84,6 +84,28 @@ final class PlatformChanges
         return $changes;
     }
 
+    /**
+     * For the log: what is concerned, with the ids of the first ones.
+     */
+    public function describe(): string
+    {
+        $lists = [
+            'content' => $this->contentIds + $this->searchContentIds + $this->contentIdsWithSubtree,
+            'location' => $this->locationIds + $this->subtreeLocationIds + $this->removedLocationIds + $this->movedLocationIds,
+            'section' => $this->sectionIds,
+            'user' => $this->userIds,
+        ];
+        $parts = [];
+        foreach ($lists as $name => $ids) {
+            if ($ids !== []) {
+                $more = \count($ids) - 20;
+                $parts[] = $name . ' ' . implode(', ', array_keys(\array_slice($ids, 0, 20, true))) . ($more > 0 ? " and $more more" : '');
+            }
+        }
+
+        return $parts === [] ? 'all content' : implode('; ', $parts);
+    }
+
     public function merge(self $changes): void
     {
         foreach (get_object_vars($changes) as $name => $value) {

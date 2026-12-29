@@ -14,6 +14,7 @@ use eZContentLanguage;
 use eZContentObject;
 use eZContentObjectTreeNode;
 use eZContentOperationCollection;
+use eZDB;
 use eZExpiryHandler;
 use eZINI;
 use eZSearch;
@@ -34,7 +35,10 @@ use Throwable;
 class LegacyCacheUpdater
 {
     /** For the log */
-    public const HINT = 'It is tried once more at the end of the request, command or message. If this line comes twice, run: php bin/console exponential:legacy:script bin/php/ezcache.php --clear-all';
+    public const HINT = 'It is tried once more at the end of the request, command or message. If this line comes twice, or the process ends before that, run: php bin/console exponential:legacy:script ' . self::CLEAR_CACHES;
+
+    private const CLEAR_CACHES = 'bin/php/ezcache.php --clear-all';
+    private const REBUILD_SEARCH_INDEX = 'bin/php/updatesearchindex.php';
 
     /** @var \Closure returns the legacy kernel */
     private $legacyKernel;
@@ -59,6 +63,9 @@ class LegacyCacheUpdater
 
     /** @var \eZ\Bundle\EzPublishLegacyBundle\Cache\PlatformChanges */
     private $failedChanges;
+
+    /** @var \eZ\Bundle\EzPublishLegacyBundle\Cache\LegacyDatabaseGuard */
+    private $database;
 
     public function __construct(
         Closure $legacyKernel,
@@ -91,7 +98,10 @@ class LegacyCacheUpdater
             $legacyKernel = ($this->legacyKernel)();
             $legacyKernel->runCallback(
                 function () use ($changes): void {
-                    $this->updateLegacy($changes);
+                    $this->database = new LegacyDatabaseGuard(eZDB::instance());
+                    $this->database->run(function () use ($changes): void {
+                        $this->updateLegacy($changes);
+                    });
                 },
                 false,
                 false
@@ -173,18 +183,24 @@ class LegacyCacheUpdater
     private function step(string $name, PlatformChanges $changes, array $properties, Closure $step): void
     {
         try {
-            $step();
+            $this->database->retry(static function () use ($step): void {
+                // what a failed attempt has read may be old
+                eZContentObject::clearCache();
+                $step();
+            });
         } catch (Throwable $e) {
+            $failedChanges = $changes->only($properties);
             $this->logger->error(
                 sprintf(
-                    'Exponential\'s %s could not be brought up to date after a change made through the Platform: %s. %s',
+                    'Exponential\'s %s could not be brought up to date after a change made through the Platform (%s): %s. %s',
                     $name,
+                    $failedChanges->describe(),
                     $e->getMessage(),
-                    self::HINT
+                    $name === 'search index' ? str_replace(self::CLEAR_CACHES, self::REBUILD_SEARCH_INDEX, self::HINT) : self::HINT
                 ),
                 ['exception' => $e]
             );
-            $this->failedChanges->merge($changes->only($properties));
+            $this->failedChanges->merge($failedChanges);
         }
     }
 
