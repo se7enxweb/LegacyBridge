@@ -1,0 +1,65 @@
+<?php
+
+/**
+ * @copyright Copyright (C) 7x. All rights reserved.
+ * @license For full copyright and license information view LICENSE file distributed with this source code.
+ */
+namespace eZ\Bundle\EzPublishLegacyBundle\Tests\DependencyInjection\Compiler;
+
+use eZ\Bundle\EzPublishLegacyBundle\DependencyInjection\Compiler\PlatformChangesPass;
+use eZ\Bundle\EzPublishLegacyBundle\Persistence\TransactionHandler;
+use eZ\Publish\Core\Persistence\Cache\TransactionHandler as BaseTransactionHandler;
+use PHPUnit\Framework\TestCase;
+use stdClass;
+use Symfony\Component\Config\FileLocator;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
+
+class PlatformChangesPassTest extends TestCase
+{
+    private function process(string $handlerClass): ContainerBuilder
+    {
+        $container = new ContainerBuilder();
+        $container->register('ezpublish_legacy.platform_changes.collector', stdClass::class);
+        $container->register('ezpublish.spi.persistence.cache.transactionhandler', $handlerClass);
+        (new PlatformChangesPass())->process($container);
+
+        return $container;
+    }
+
+    public function testTheTransactionHandlerTellsTheCollector(): void
+    {
+        $definition = $this->process(BaseTransactionHandler::class)->getDefinition('ezpublish.spi.persistence.cache.transactionhandler');
+
+        self::assertSame(TransactionHandler::class, $definition->getClass());
+        self::assertTrue($definition->hasMethodCall('setPlatformChanges'));
+    }
+
+    public function testAHandlerOfTheProjectStays(): void
+    {
+        $definition = $this->process(stdClass::class)->getDefinition('ezpublish.spi.persistence.cache.transactionhandler');
+
+        self::assertSame(stdClass::class, $definition->getClass());
+        self::assertFalse($definition->hasMethodCall('setPlatformChanges'));
+    }
+
+    public function testTheSlotGetsAllSignals(): void
+    {
+        $container = new ContainerBuilder();
+        (new YamlFileLoader($container, new FileLocator(__DIR__ . '/../../../Resources/config')))->load('platform_changes.yml');
+
+        self::assertSame(
+            ['ezpublish_legacy.platform_changes.slot' => [['signal' => '*']]],
+            $container->findTaggedServiceIds('ezpublish.api.slot')
+        );
+    }
+
+    public function testSlotsOfAProjectKeepTheirParent(): void
+    {
+        $container = new ContainerBuilder();
+        (new YamlFileLoader($container, new FileLocator(__DIR__ . '/../../../Resources/config')))->load('slot.yml');
+
+        self::assertTrue($container->hasDefinition('ezpublish_legacy.signalslot.base'));
+        self::assertSame([], $container->findTaggedServiceIds('ezpublish.api.slot'));
+    }
+}

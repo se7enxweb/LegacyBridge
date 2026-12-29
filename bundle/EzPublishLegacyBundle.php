@@ -7,6 +7,7 @@
 namespace eZ\Bundle\EzPublishLegacyBundle;
 
 use eZ\Bundle\EzPublishLegacyBundle\DependencyInjection\Compiler\PageServicePass;
+use eZ\Bundle\EzPublishLegacyBundle\DependencyInjection\Compiler\PlatformChangesPass;
 use eZ\Bundle\EzPublishLegacyBundle\DependencyInjection\Compiler\RememberMeListenerPass;
 use eZ\Bundle\EzPublishLegacyBundle\DependencyInjection\Compiler\LegacyBundlesPass;
 use eZ\Bundle\EzPublishLegacyBundle\DependencyInjection\Compiler\LegacySessionPass;
@@ -51,6 +52,7 @@ class EzPublishLegacyBundle extends Bundle
         parent::build($container);
         $container->addCompilerPass(new RelatedSiteAccessesCleanupPass(), PassConfig::TYPE_OPTIMIZE);
         $container->addCompilerPass(new LegacyPass());
+        $container->addCompilerPass(new PlatformChangesPass());
         $container->addCompilerPass(new TwigPass());
         $container->addCompilerPass(new LegacyBundlesPass($this->kernel));
         $container->addCompilerPass(new RoutingPass());
