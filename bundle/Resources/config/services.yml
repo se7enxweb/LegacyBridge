@@ -193,7 +193,7 @@ services:
     ezpublish_legacy.session_storage.request:
         class: eZ\Publish\Core\MVC\Legacy\Session\LegacyRequestSessionStorage
         public: false
-        arguments: ["@request_stack", "@?session.handler"]
+        arguments: ["@request_stack", "@?session.handler", "@?security.token_storage"]
 
     # The cookie of a session Exponential keeps longer ("Remember me")
     ezpublish_legacy.session_cookie_listener:
