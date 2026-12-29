@@ -105,7 +105,10 @@ class PlatformChangesCollectorTest extends TestCase
     public function testAnErrorIsLoggedAndDoesNotReachTheCaller(): void
     {
         $logger = $this->createMock(LoggerInterface::class);
-        $logger->expects(self::once())->method('error')->with(self::stringContains('ezcache.php --clear-all'));
+        $logger->expects(self::once())->method('error')->with(self::logicalAnd(
+            self::stringContains('(content 1)'),
+            self::stringContains('ezcache.php --clear-all')
+        ));
         $collector = $this->createCollector($logger);
         $this->onUpdate = static function (): void {
             throw new RuntimeException('no disk space');
@@ -163,5 +166,16 @@ class PlatformChangesCollectorTest extends TestCase
     {
         $this->createCollector(null, false)->add(self::createChanges(1));
         self::assertSame([], $this->updates);
+    }
+
+    public function testTheLogNamesWhatIsConcerned(): void
+    {
+        $changes = new PlatformChanges();
+        self::assertSame('all content', $changes->describe());
+
+        $changes->searchContentIds = array_fill_keys(range(1, 23), true);
+        $changes->contentIds = [23 => true];
+        $changes->removedLocationIds = [7 => true];
+        self::assertSame('content 23, ' . implode(', ', range(1, 19)) . ' and 3 more; location 7', $changes->describe());
     }
 }

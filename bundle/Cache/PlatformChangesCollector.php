@@ -127,7 +127,8 @@ final class PlatformChangesCollector
         } catch (Throwable $e) {
             $this->logger->error(
                 sprintf(
-                    'The caches of Exponential could not be brought up to date after a change made through the Platform: %s. %s',
+                    'The caches of Exponential could not be brought up to date after a change made through the Platform (%s): %s. %s',
+                    $changes->describe(),
                     $e->getMessage(),
                     LegacyCacheUpdater::HINT
                 ),
