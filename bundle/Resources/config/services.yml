@@ -215,6 +215,14 @@ services:
         tags:
             - { name: kernel.event_subscriber }
 
+    ezpublish_legacy.database_names_mapper:
+        class: eZ\Bundle\EzPublishLegacyBundle\LegacyMapper\DatabaseNames
+        public: false
+        arguments:
+            - "@parameter_bag"
+        tags:
+            - { name: kernel.event_subscriber }
+
     ezpublish_legacy.legacy_bundles_mapper:
         class: eZ\Bundle\EzPublishLegacyBundle\LegacyMapper\LegacyBundles
         public: false
