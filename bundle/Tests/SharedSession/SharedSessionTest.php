@@ -245,6 +245,21 @@ class SharedSessionTest extends TestCase
         self::assertSame('stamp', $session->get('eZUserPasswordStamp'));
     }
 
+    public function testAnotherSignInInExponentialAfterAPageInsideThePlatformStays(): void
+    {
+        $this->signInOnPlatform();
+        $session = $this->session();
+
+        $this->legacyMode = false;
+        $this->pageOfExponential($session);
+        $session->set('eZUserLoggedInID', 20);
+        $session->set('eZUserPasswordStamp', 'stamp');
+
+        $this->legacyMode = true;
+        self::assertSame(20, $this->userAtFirewall($this->request($session)));
+        self::assertSame('stamp', $session->get('eZUserPasswordStamp'));
+    }
+
     public function testAnotherUserGetsValuesOfItsOwn(): void
     {
         $this->signInOnPlatform();
