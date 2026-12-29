@@ -6,7 +6,6 @@
  */
 namespace eZ\Publish\Core\MVC\Legacy;
 
-use Exception;
 use ezpKernel;
 use ezpKernelHandler;
 use ezxFormToken;
@@ -33,6 +32,8 @@ class Kernel extends ezpKernel
     private $webRootDir;
 
     private $runningCallback = false;
+
+    private $isRunning = false;
 
     /**
      * Directory where kernel was originally running from.
@@ -113,11 +114,23 @@ class Kernel extends ezpKernel
      */
     public function run()
     {
+        $wasRunning = $this->isRunning;
+        $this->isRunning = true;
         $this->enterLegacyRootDir();
-        $return = parent::run();
-        $this->leaveLegacyRootDir();
+        try {
+            return parent::run();
+        } finally {
+            $this->leaveLegacyRootDir();
+            $this->isRunning = $wasRunning;
+        }
+    }
 
-        return $return;
+    /**
+     * Tells whether a page or a callback is running in the legacy kernel.
+     */
+    public function isRunning(): bool
+    {
+        return $this->isRunning || $this->runningCallback;
     }
 
     /**
@@ -145,26 +158,19 @@ class Kernel extends ezpKernel
         $this->runningCallback = true;
         $this->enterLegacyRootDir();
 
-        if ($formTokenEnable !== null && class_exists('ezxFormToken')) {
-            $formTokenWasEnabled = ezxFormToken::isEnabled();
-            ezxFormToken::setIsEnabled($formTokenEnable);
-        }
-
         try {
-            $return = parent::runCallback($callback, $postReinitialize);
-        } catch (Exception $e) {
+            if ($formTokenEnable !== null && class_exists('ezxFormToken')) {
+                $formTokenWasEnabled = ezxFormToken::isEnabled();
+                ezxFormToken::setIsEnabled($formTokenEnable);
+            }
+
+            return parent::runCallback($callback, $postReinitialize);
+        } finally {
+            if (isset($formTokenWasEnabled)) {
+                ezxFormToken::setIsEnabled($formTokenWasEnabled);
+            }
             $this->leaveLegacyRootDir();
             $this->runningCallback = false;
-            throw $e;
         }
-
-        if (isset($formTokenWasEnabled)) {
-            ezxFormToken::setIsEnabled($formTokenWasEnabled);
-        }
-
-        $this->leaveLegacyRootDir();
-        $this->runningCallback = false;
-
-        return $return;
     }
 }

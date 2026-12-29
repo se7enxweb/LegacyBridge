@@ -18,10 +18,15 @@ legacy compatibility layer of eZ Publish 5. 7x (se7enx.com) maintains this fork 
   legacy modules and URL aliases keep working next to Symfony controllers.
 - **Shared configuration.** Database, siteaccess, image, storage and cache settings of the Platform
   are mapped into the legacy INI settings at runtime, so both kernels use the same values.
+- **The names of the database.** The Platform has other table names than Exponential, and a translator lets the
+  legacy kernel work with them. On a database the project shares with an existing Exponential installation, the
+  tables keep Exponential's names. The bridge then lets the legacy kernel use its own database classes, without the
+  translator. This needs a version of the core that can use such a database; nothing is to be set in the bridge.
 - **Shared login and session.** A user signed in on one side is signed in on the other; `legacy_mode`
   siteaccesses let the legacy administration interface run as the main application.
 - **Cache purging across kernels.** Content published in either kernel clears the HTTP and
-  persistence caches of both.
+  persistence caches of both. How changes made through the Platform reach Exponential is described in
+  [doc/platform-changes.md](doc/platform-changes.md).
 - **Legacy from Symfony.** Legacy templates, modules and scripts can be called from Symfony code and
   the console.
 
