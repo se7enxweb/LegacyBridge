@@ -10,6 +10,7 @@ use eZ\Bundle\EzPublishLegacyBundle\Cache\LegacyDatabaseGuard;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use SQLite3;
+use TypeError;
 
 class LegacyDatabaseGuardTest extends TestCase
 {
@@ -21,6 +22,12 @@ class LegacyDatabaseGuardTest extends TestCase
         return new class($errorHandling, $connection) {
             /** @var \SQLite3|null */
             public $DBConnection;
+
+            /** @var int */
+            public $ErrorNumber = 0;
+
+            /** @var string */
+            public $ErrorMessage = '';
 
             /** @var int */
             protected $errorHandling;
@@ -111,6 +118,30 @@ class LegacyDatabaseGuardTest extends TestCase
         } catch (RuntimeException $e) {
             self::assertSame(1, $attempts);
         }
+    }
+
+    public function testAnErrorThatIsOnlyNotedIsTriedAgain(): void
+    {
+        $database = $this->createDatabase();
+        $database->ErrorNumber = 1; // from before
+        $attempts = 0;
+        (new LegacyDatabaseGuard($database))->retry(static function () use ($database, &$attempts): void {
+            if (++$attempts < 3) {
+                $database->ErrorNumber = 5;
+                $database->ErrorMessage = 'database is locked';
+                if ($attempts === 1) {
+                    throw new TypeError('count(): false given'); // Exponential stumbles over the empty result
+                }
+            }
+        });
+        self::assertSame(3, $attempts);
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('disk I/O error');
+        (new LegacyDatabaseGuard($database))->retry(static function () use ($database): void {
+            $database->ErrorNumber = 10;
+            $database->ErrorMessage = 'disk I/O error';
+        });
     }
 
     public function testADatabaseThatStaysBusyIsReported(): void
