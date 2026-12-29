@@ -49,6 +49,7 @@ jobs:
           vendor/bin/phpunit --no-configuration --bootstrap vendor/autoload.php
           bundle/Tests/EventListener/PlatformChangesSubscriberTest.php
           bundle/Tests/Cache/PlatformChangesCollectorTest.php
+          bundle/Tests/Cache/LegacyDatabaseGuardTest.php
           bundle/Tests/DependencyInjection/Compiler/PlatformChangesPassTest.php
       - name: Database shared with Exponential
         run: >
