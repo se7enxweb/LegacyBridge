@@ -27,7 +27,7 @@ class LegacyDatabaseGuard
     private const EXCEPTIONS = 2;
 
     /** What SQLite, MySQL, MariaDB and PostgreSQL answer when another process holds or has just changed the rows */
-    private const BUSY = '/database (table |schema )?is (locked|busy)|deadlock|lock wait timeout|could not serialize|could not obtain lock|record has changed since last read/i';
+    private const BUSY = '/database (table |schema )?is (locked|busy)|deadlock|transaction within a transaction|lock wait timeout|could not serialize|could not obtain lock|record has changed since last read/i';
 
     /** @var object handler of Exponential's database */
     private $database;
@@ -93,10 +93,23 @@ class LegacyDatabaseGuard
                     $e = $this->createNotedError($e);
                 }
             }
+            $this->endRefusedCommit();
             if (!self::isBusy($e) || microtime(true) + $pause / 1000000 > $deadline) {
                 throw $e;
             }
             usleep(random_int(1000, $pause));
+        }
+    }
+
+    /**
+     * SQLite can refuse a COMMIT while another process reads, and keeps the transaction open then. Exponential 6.0.14 and
+     * older count it as ended; left open, it would refuse every later change of the Platform in this process.
+     */
+    private function endRefusedCommit(): void
+    {
+        $connection = $this->database->DBConnection ?? null;
+        if ($connection instanceof SQLite3 && empty($this->database->TransactionCounter)) {
+            @$connection->exec('ROLLBACK'); // refused itself when no transaction is open
         }
     }
 
