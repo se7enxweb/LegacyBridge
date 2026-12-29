@@ -1,0 +1,48 @@
+parameters:
+    # Above this number of contents or locations, one change clears all cached pages of Exponential at once, and its
+    # search index is updated by Exponential's cronjobs (indexcontent.php) instead of at once.
+    ezpublish_legacy.platform_changes.limit: 100
+
+services:
+    ezpublish_legacy.platform_changes.updater:
+        class: eZ\Bundle\EzPublishLegacyBundle\Cache\LegacyCacheUpdater
+        public: false
+        arguments:
+            - "@ezpublish_legacy.kernel"
+            - "@ezpublish_legacy.persistence_cache_purger"
+            - "@ezpublish_legacy.switchable_http_cache_purger"
+            - "%ezpublish_legacy.platform_changes.limit%"
+            - "@?logger"
+
+    ezpublish_legacy.platform_changes.collector:
+        class: eZ\Bundle\EzPublishLegacyBundle\Cache\PlatformChangesCollector
+        public: false
+        arguments:
+            - "@ezpublish_legacy.platform_changes.updater"
+            - "@ezpublish.api.storage_engine.legacy.connection"
+            - "%ezpublish_legacy.root_dir%"
+            - "@?logger"
+
+    ezpublish_legacy.platform_changes.subscriber:
+        class: eZ\Bundle\EzPublishLegacyBundle\EventListener\PlatformChangesSubscriber
+        public: false
+        arguments:
+            - "@ezpublish_legacy.platform_changes.collector"
+            - '@Ibexa\Contracts\Core\Persistence\Handler'
+            - "%ezpublish_legacy.platform_changes.limit%"
+        tags:
+            - { name: kernel.event_subscriber }
+
+    # Only so that the container of a project builds whose own slots name this service as their parent. The Platform
+    # sends no signals any more: such slots are never called, see doc/platform-changes.md.
+    ezpublish_legacy.signalslot.base:
+        abstract: true
+        public: false
+        arguments:
+            - "@ezpublish_legacy.kernel"
+            - "@ezpublish_legacy.persistence_cache_purger"
+            - "@ezpublish_legacy.switchable_http_cache_purger"
+        deprecated:
+            package: se7enxweb/legacy-bridge
+            version: '5.0'
+            message: 'The "%service_id%" service is deprecated: the Platform sends no signals any more. Subscribe to the events of the repository instead.'
