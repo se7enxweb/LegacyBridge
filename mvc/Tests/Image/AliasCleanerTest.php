@@ -35,7 +35,7 @@ class AliasCleanerTest extends TestCase
      */
     private $IOService;
 
-    protected function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
         $this->innerAliasCleaner = $this->createMock(AliasCleanerInterface::class);

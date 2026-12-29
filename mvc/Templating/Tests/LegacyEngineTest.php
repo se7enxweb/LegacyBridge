@@ -17,7 +17,7 @@ class LegacyEngineTest extends TestCase
      */
     private $engine;
 
-    protected function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
         $this->engine = new LegacyEngine(

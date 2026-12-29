@@ -24,7 +24,7 @@ class SiteAccessTest extends TestCase
 
     private $systemErrorLevel;
 
-    protected function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
 
@@ -37,7 +37,7 @@ class SiteAccessTest extends TestCase
             ->getMock();
     }
 
-    protected function tearDown()
+    protected function tearDown(): void
     {
         error_reporting($this->systemErrorLevel);
         parent::tearDown();

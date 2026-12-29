@@ -17,7 +17,7 @@ class LegacyExtensionsLocatorTest extends TestCase
     /** @var \org\bovigo\vfs\vfsStreamDirectory */
     private $vfsRoot;
 
-    public function setUp()
+    public function setUp(): void
     {
         $this->initVfs();
     }

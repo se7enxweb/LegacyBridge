@@ -35,7 +35,7 @@ class PersistenceCachePurgerTest extends TestCase
      */
     private $cachePurger;
 
-    protected function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
         $this->cacheService = $this->createMock(TagAwareAdapterInterface::class);

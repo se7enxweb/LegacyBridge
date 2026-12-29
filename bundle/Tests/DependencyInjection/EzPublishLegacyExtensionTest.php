@@ -20,7 +20,7 @@ class EzPublishLegacyExtensionTest extends AbstractExtensionTestCase
         ];
     }
 
-    protected function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
 
