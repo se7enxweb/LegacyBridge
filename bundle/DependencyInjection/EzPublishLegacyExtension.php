@@ -65,8 +65,8 @@ class EzPublishLegacyExtension extends Extension
         // Fieldtype Services
         $loader->load('fieldtype_services.yml');
 
-        // SignalSlot settings
-        $loader->load('slot.yml');
+        // Exponential's caches follow changes made through the Platform's API
+        $loader->load('platform_changes.yml');
 
         $loader->load('debug.yml');
 
