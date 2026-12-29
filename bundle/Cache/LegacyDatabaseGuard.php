@@ -7,6 +7,7 @@
 namespace eZ\Bundle\EzPublishLegacyBundle\Cache;
 
 use Closure;
+use RuntimeException;
 use SQLite3;
 use Throwable;
 
@@ -14,7 +15,8 @@ use Throwable;
  * Lets work in Exponential's database fail with an exception and tries it again when another process was in the way.
  *
  * When a statement fails within a transaction, Exponential ends the whole PHP process, unless it is told to throw an
- * exception. What the Platform has saved before must not end like that.
+ * exception. What the Platform has saved before must not end like that. Outside a transaction it only notes the error and
+ * goes on with an empty result; the guard makes an exception of that too.
  *
  * @internal
  */
@@ -25,7 +27,7 @@ class LegacyDatabaseGuard
     private const EXCEPTIONS = 2;
 
     /** What SQLite, MySQL, MariaDB and PostgreSQL answer when another process holds or has just changed the rows */
-    private const BUSY = '/database (table |schema )?is locked|deadlock|lock wait timeout|could not serialize|could not obtain lock|record has changed since last read/i';
+    private const BUSY = '/database (table |schema )?is (locked|busy)|deadlock|lock wait timeout|could not serialize|could not obtain lock|record has changed since last read/i';
 
     /** @var object handler of Exponential's database */
     private $database;
@@ -79,7 +81,11 @@ class LegacyDatabaseGuard
         $deadline = $this->deadline ?? microtime(true) + $this->seconds;
         for ($pause = 5000; ; $pause = min(200000, $pause * 2)) {
             try {
+                $this->database->ErrorNumber = 0;
                 $piece();
+                if ($this->database->ErrorNumber) {
+                    throw new RuntimeException((string)$this->database->ErrorMessage, (int)$this->database->ErrorNumber);
+                }
 
                 return;
             } catch (Throwable $e) {
