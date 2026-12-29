@@ -8,6 +8,7 @@ namespace eZ\Bundle\EzPublishLegacyBundle\LegacyMapper;
 
 use eZ\Publish\Core\MVC\Legacy\Event\PreBuildKernelEvent;
 use eZ\Publish\Core\MVC\Legacy\LegacyEvents;
+use eZ\Publish\Core\MVC\Legacy\Session\LegacyRequestSessionStorage;
 use Ibexa\Core\MVC\Symfony\RequestStackAware;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
@@ -21,12 +22,12 @@ class Session implements EventSubscriberInterface
     use RequestStackAware;
 
     /**
-     * @var \Symfony\Component\HttpFoundation\Session\SessionInterface
+     * @var \Symfony\Component\HttpFoundation\Session\SessionInterface|null
      */
     private $session;
 
     /**
-     * @var \Symfony\Component\HttpFoundation\Session\Storage\SessionStorageInterface
+     * @var \Symfony\Component\HttpFoundation\Session\Storage\SessionStorageInterface|null
      */
     private $sessionStorage;
 
@@ -65,11 +66,17 @@ class Session implements EventSubscriberInterface
             'has_previous' => false,
             'storage' => false,
         ];
-        if (isset($this->session)) {
+        $session = $this->session;
+        if ($session === null && $this->sessionStorage instanceof LegacyRequestSessionStorage && $this->sessionStorage->hasSession()) {
+            // The session of the main request; there is no service for it
+            $session = $this->sessionStorage;
+        }
+
+        if ($session !== null) {
             $request = $this->getCurrentRequest();
             $sessionInfos['configured'] = true;
-            $sessionInfos['name'] = $this->session->getName();
-            $sessionInfos['started'] = $this->session->isStarted();
+            $sessionInfos['name'] = $session->getName();
+            $sessionInfos['started'] = $session->isStarted();
             $sessionInfos['namespace'] = $this->sessionStorageKey;
             $sessionInfos['has_previous'] = isset($request) ? $request->hasPreviousSession() : false;
             $sessionInfos['storage'] = $this->sessionStorage;
