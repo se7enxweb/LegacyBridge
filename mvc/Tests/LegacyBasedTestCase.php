@@ -13,7 +13,7 @@ use PHPUnit\Framework\TestCase;
  */
 abstract class LegacyBasedTestCase extends TestCase
 {
-    protected function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
         if (!isset($_ENV['legacyKernel'])) {

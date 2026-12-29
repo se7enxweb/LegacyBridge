@@ -44,7 +44,7 @@ class SSOListenerTest extends TestCase
      */
     private $userService;
 
-    protected function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
 

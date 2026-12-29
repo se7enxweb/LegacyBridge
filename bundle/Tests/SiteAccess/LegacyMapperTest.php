@@ -18,7 +18,7 @@ class LegacyMapperTest extends LegacyBasedTestCase
 {
     private $systemErrorLevel;
 
-    protected function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
 
@@ -26,7 +26,7 @@ class LegacyMapperTest extends LegacyBasedTestCase
         $this->systemErrorLevel = error_reporting(E_ALL & ~E_DEPRECATED);
     }
 
-    protected function tearDown()
+    protected function tearDown(): void
     {
         error_reporting($this->systemErrorLevel);
         parent::tearDown();

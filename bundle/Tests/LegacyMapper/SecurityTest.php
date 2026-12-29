@@ -6,16 +6,14 @@
  */
 namespace eZ\Bundle\EzPublishLegacyBundle\Tests\LegacyMapper;
 
-use eZ\Publish\API\Repository\Values\Content\Content;
-use eZ\Publish\API\Repository\Values\Content\VersionInfo;
-use eZ\Publish\API\Repository\Values\Content\ContentInfo;
+use eZ\Publish\API\Repository\PermissionResolver;
 use eZ\Publish\API\Repository\Repository;
 use eZ\Publish\Core\MVC\Legacy\Event\PostBuildKernelEvent;
 use eZ\Publish\Core\MVC\Legacy\Event\PreBuildKernelWebHandlerEvent;
 use eZ\Publish\Core\MVC\ConfigResolverInterface;
 use eZ\Publish\Core\MVC\Legacy\LegacyEvents;
 use eZ\Publish\Core\MVC\Legacy\Kernel;
-use eZ\Publish\Core\Repository\Values\User\User;
+use eZ\Publish\Core\Repository\Values\User\UserReference;
 use eZ\Bundle\EzPublishLegacyBundle\LegacyMapper\Security;
 use Symfony\Component\HttpFoundation\ParameterBag;
 use Symfony\Component\HttpFoundation\Request;
@@ -48,7 +46,7 @@ class SecurityTest extends TestCase
      */
     private $authChecker;
 
-    protected function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
         $this->repository = $this->createMock(Repository::class);
@@ -79,7 +77,7 @@ class SecurityTest extends TestCase
 
         $this->repository
             ->expects($this->never())
-            ->method('getCurrentUser');
+            ->method('getPermissionResolver');
         $legacyKernel
             ->expects($this->never())
             ->method('runCallback');
@@ -104,7 +102,7 @@ class SecurityTest extends TestCase
             ->will($this->returnValue(true));
         $this->repository
             ->expects($this->never())
-            ->method('getCurrentUser');
+            ->method('getPermissionResolver');
         $legacyKernel
             ->expects($this->never())
             ->method('runCallback');
@@ -124,7 +122,7 @@ class SecurityTest extends TestCase
 
         $this->repository
             ->expects($this->never())
-            ->method('getCurrentUser');
+            ->method('getPermissionResolver');
         $legacyKernel
             ->expects($this->never())
             ->method('runCallback');
@@ -163,7 +161,7 @@ class SecurityTest extends TestCase
             ->will($this->returnValue(false));
         $this->repository
             ->expects($this->never())
-            ->method('getCurrentUser');
+            ->method('getPermissionResolver');
         $legacyKernel
             ->expects($this->never())
             ->method('runCallback');
@@ -200,12 +198,15 @@ class SecurityTest extends TestCase
             ->with('IS_AUTHENTICATED_REMEMBERED')
             ->will($this->returnValue(true));
 
-        $userId = 123;
-        $user = $this->generateUser($userId);
+        $permissionResolver = $this->createMock(PermissionResolver::class);
+        $permissionResolver
+            ->expects($this->once())
+            ->method('getCurrentUserReference')
+            ->will($this->returnValue(new UserReference(123)));
         $this->repository
             ->expects($this->once())
-            ->method('getCurrentUser')
-            ->will($this->returnValue($user));
+            ->method('getPermissionResolver')
+            ->will($this->returnValue($permissionResolver));
 
         $legacyKernel
             ->expects($this->once())
@@ -213,27 +214,6 @@ class SecurityTest extends TestCase
 
         $listener = new Security($this->repository, $this->configResolver, $this->tokenStorage, $this->authChecker);
         $listener->onKernelBuilt($event);
-    }
-
-    /**
-     * @param $userId
-     *
-     * @return \eZ\Publish\Core\Repository\Values\User\User
-     */
-    private function generateUser($userId)
-    {
-        $versionInfo = $this->getMockForAbstractClass(VersionInfo::class);
-        $versionInfo
-            ->expects($this->any())
-            ->method('getContentInfo')
-            ->will($this->returnValue(new ContentInfo(['id' => $userId])));
-        $content = $this->getMockForAbstractClass(Content::class);
-        $content
-            ->expects($this->any())
-            ->method('getVersionInfo')
-            ->will($this->returnValue($versionInfo));
-
-        return new User(['content' => $content]);
     }
 
     public function testOnLegacyKernelWebBuildLegacyMode()

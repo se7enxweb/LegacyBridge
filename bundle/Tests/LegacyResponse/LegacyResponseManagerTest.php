@@ -32,7 +32,7 @@ class LegacyResponseManagerTest extends TestCase
      */
     private $configResolver;
 
-    protected function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
         $this->templateEngine = $this->createMock(EngineInterface::class);

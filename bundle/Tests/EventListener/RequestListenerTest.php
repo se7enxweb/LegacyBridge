@@ -7,6 +7,7 @@
 namespace eZ\Bundle\EzPublishLegacyBundle\Tests\EventListener;
 
 use PHPUnit\Framework\TestCase;
+use eZ\Publish\API\Repository\PermissionResolver;
 use eZ\Publish\API\Repository\Repository;
 use eZ\Publish\API\Repository\UserService;
 use eZ\Publish\API\Repository\Values\User\User;
@@ -38,7 +39,7 @@ class RequestListenerTest extends TestCase
      */
     private $tokenStorage;
 
-    protected function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
         $this->configResolver = $this->createMock(ConfigResolverInterface::class);
@@ -76,9 +77,14 @@ class RequestListenerTest extends TestCase
             ->method('loadUser')
             ->with($userId)
             ->will($this->returnValue($apiUser));
+        $permissionResolver = $this->createMock(PermissionResolver::class);
         $this->repository
             ->expects($this->once())
-            ->method('setCurrentUser')
+            ->method('getPermissionResolver')
+            ->will($this->returnValue($permissionResolver));
+        $permissionResolver
+            ->expects($this->once())
+            ->method('setCurrentUserReference')
             ->with($apiUser);
 
         $session = $this->createMock(SessionInterface::class);

@@ -20,7 +20,7 @@ class LegacyBundlesPassTest extends AbstractCompilerPassTestCase
 
     protected $locatorMock;
 
-    protected function registerCompilerPass(ContainerBuilder $container)
+    protected function registerCompilerPass(ContainerBuilder $container): void
     {
         $container->addCompilerPass(new LegacyBundlesPass($this->getKernelMock()));
     }

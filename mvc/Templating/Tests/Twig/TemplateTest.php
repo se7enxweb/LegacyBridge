@@ -31,7 +31,7 @@ class TemplateTest extends TestCase
      */
     private $template;
 
-    protected function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
         $this->legacyEngine = $this->createMock(LegacyEngine::class);

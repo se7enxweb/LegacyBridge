@@ -28,7 +28,7 @@ class ConfigurationDumperTest extends TestCase
      */
     private $envs;
 
-    protected function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
         $this->fs = $this->createMock(Filesystem::class);
@@ -38,7 +38,7 @@ class ConfigurationDumperTest extends TestCase
         $this->envs = ['dev', 'prod'];
     }
 
-    protected function tearDown()
+    protected function tearDown(): void
     {
         array_map('unlink', glob("$this->configDir/*.yml"));
         rmdir($this->configDir);

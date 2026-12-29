@@ -17,7 +17,7 @@ class GlobalHelperTest extends BaseGlobalHelperTest
      */
     protected $legacyHelper;
 
-    protected function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
         $this->legacyHelper = $this->getMockBuilder(LegacyHelper::class)

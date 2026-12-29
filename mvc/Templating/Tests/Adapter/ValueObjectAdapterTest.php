@@ -33,7 +33,7 @@ class ValueObjectAdapterTest extends TestCase
      */
     protected $adapter;
 
-    protected function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
         $block = new \stdClass();

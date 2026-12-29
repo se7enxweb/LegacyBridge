@@ -31,7 +31,7 @@ class LegacySlotsTest extends TestCase
     /** @var \eZ\Bundle\EzPublishLegacyBundle\Cache\Switchable|\PHPUnit_Framework_MockObject_MockObject */
     private $httpCachePurgerMock;
 
-    public function setUp()
+    public function setUp(): void
     {
         $this->ezpKernelHandlerMock = $this->createMock(ezpKernelHandler::class);
 

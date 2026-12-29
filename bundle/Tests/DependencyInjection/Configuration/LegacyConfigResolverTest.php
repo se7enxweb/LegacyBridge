@@ -25,7 +25,7 @@ class LegacyConfigResolverTest extends TestCase
      */
     private $legacyKernel;
 
-    protected function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
         $legacyKernel = $this->legacyKernel = $this->createMock(ezpKernelHandler::class);

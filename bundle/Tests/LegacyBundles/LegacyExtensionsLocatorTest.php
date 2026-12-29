@@ -17,7 +17,7 @@ class LegacyExtensionsLocatorTest extends TestCase
     /** @var \org\bovigo\vfs\vfsStreamDirectory */
     private $vfsRoot;
 
-    public function setUp()
+    public function setUp(): void
     {
         $this->initVfs();
     }
@@ -48,7 +48,7 @@ class LegacyExtensionsLocatorTest extends TestCase
 
     public function testGetExtensionsNames()
     {
-        $bundle = $this->createMock([LegacyBundleInterface::class, BundleInterface::class]);
+        $bundle = $this->createMock(BundleWithLegacyExtensions::class);
 
         $bundle->expects($this->once())
             ->method('getPath')
@@ -74,18 +74,20 @@ class LegacyExtensionsLocatorTest extends TestCase
     protected function initVfs()
     {
         $structure = [
-            'eZ' => [
-                'TestBundle' => [
-                    'ezpublish_legacy' => [
-                        'extension1' => ['extension.xml' => ''],
-                        'extension2' => ['extension.xml' => '', 'ezinfo.php' => ''],
-                        'extension3' => ['ezinfo.php' => ''],
-                        'not_extension' => [],
-                    ],
-                    'Resources' => ['config' => []],
+            'TestBundle' => [
+                'ezpublish_legacy' => [
+                    'extension1' => ['extension.xml' => ''],
+                    'extension2' => ['extension.xml' => '', 'ezinfo.php' => ''],
+                    'extension3' => ['ezinfo.php' => ''],
+                    'not_extension' => [],
                 ],
+                'Resources' => ['config' => []],
             ],
         ];
-        $this->vfsRoot = vfsStream::setup('_root_', null, $structure);
+        $this->vfsRoot = vfsStream::setup('eZ', null, $structure);
     }
+}
+
+interface BundleWithLegacyExtensions extends BundleInterface, LegacyBundleInterface
+{
 }

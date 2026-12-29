@@ -13,7 +13,7 @@ use eZ\Publish\Core\MVC\ConfigResolverInterface;
 use EzSystems\PlatformHttpCacheBundle\PurgeClient\PurgeClientInterface;
 use eZ\Bundle\EzPublishLegacyBundle\Cache\PersistenceCachePurger;
 use eZ\Publish\Core\MVC\Symfony\Routing\Generator\UrlAliasGenerator;
-use Doctrine\DBAL\Connection;
+use eZ\Publish\Core\Persistence\Database\DatabaseHandler;
 use ezpEvent;
 use ezxFormToken;
 use Symfony\Component\DependencyInjection\ContainerAwareTrait;
@@ -49,7 +49,7 @@ class Configuration implements EventSubscriberInterface
     private $urlAliasGenerator;
 
     /**
-    * @var \Doctrine\DBAL\Connection
+     * @var \eZ\Publish\Core\Persistence\Database\DatabaseHandler
      */
     private $legacyDbHandler;
 
@@ -75,7 +75,7 @@ class Configuration implements EventSubscriberInterface
         PurgeClientInterface $purgeClient,
         PersistenceCachePurger $persistenceCachePurger,
         UrlAliasGenerator $urlAliasGenerator,
-        Connection $legacyDbHandler,
+        DatabaseHandler $legacyDbHandler,
         AliasCleanerInterface $aliasCleaner,
         array $options = []
     ) {
@@ -116,7 +116,7 @@ class Configuration implements EventSubscriberInterface
             return;
         }
 
-        $databaseSettings = $this->legacyDbHandler->getParams();
+        $databaseSettings = $this->legacyDbHandler->getConnection()->getParams();
         $settings = [];
         foreach (
             [
@@ -163,13 +163,10 @@ class Configuration implements EventSubscriberInterface
             }
         }
 
-        // SQLite uses 'path' instead of 'dbname'; ensure it resolves as an absolute path.
-        if (!isset($settings['site.ini/DatabaseSettings/Database']) && isset($databaseSettings['path'])) {
-            $path = $databaseSettings['path'];
-            if ($path !== ':memory:' && $path[0] !== '/') {
-                $path = '/' . $path;
-            }
-            $settings['site.ini/DatabaseSettings/Database'] = $path;
+        // For SQLite, DBAL uses 'path' instead of 'dbname'; inject it as Database so the legacy
+        // SQLite3 handler receives the full absolute path to the shared database file.
+        if (isset($databaseSettings['path'], $databaseSettings['driver']) && $databaseSettings['driver'] === 'pdo_sqlite') {
+            $settings['site.ini/DatabaseSettings/Database'] = $databaseSettings['path'];
         }
 
         // Image settings

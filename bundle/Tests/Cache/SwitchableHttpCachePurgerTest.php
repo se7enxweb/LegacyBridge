@@ -18,7 +18,7 @@ class SwitchableHttpCachePurgerTest extends TestCase
     /** @var \eZ\Bundle\EzPublishLegacyBundle\Cache\SwitchableHttpCachePurger */
     private $httpCachePurger;
 
-    public function setUp()
+    public function setUp(): void
     {
         $this->purgeClientMockMock = $this->createMock(PurgeClientInterface::class);
         $this->httpCachePurger = new SwitchableHttpCachePurger($this->purgeClientMockMock);
