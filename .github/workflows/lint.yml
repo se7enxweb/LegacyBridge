@@ -19,3 +19,44 @@ jobs:
         run: find bundle mvc -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
       - name: composer validate
         run: composer validate --no-check-publish --no-check-lock
+
+  unit:
+    name: Unit tests, PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.1', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: package
+      - uses: actions/checkout@v4
+        with:
+          repository: se7enxweb/exponential-platform-legacy
+          ref: 3.x
+          path: project
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          extensions: gd, curl, intl, xsl, xml, mbstring, ctype, iconv, zip, fileinfo, pdo_mysql, mysqli, pdo_sqlite, sqlite3
+          ini-values: memory_limit=-1, date.timezone=UTC
+          tools: composer:v2, phpunit:8.5
+      # The packages of the project, with this checkout in the place of the released package
+      - name: Install
+        working-directory: project
+        run: |
+          composer config -g github-oauth.github.com "${{ github.token }}"
+          composer install --no-interaction --no-progress --no-plugins --no-scripts
+          rsync -a --delete --exclude=.git ../package/ vendor/se7enxweb/legacy-bridge/
+          composer dump-autoload --no-plugins --no-scripts
+      - name: Changes made through the Platform
+        working-directory: project
+        env:
+          # The deprecation messages come from the 3.3 core on PHP 8.4, not from this package
+          SYMFONY_DEPRECATIONS_HELPER: disabled=1
+        run: |
+          for test in EventListener/PlatformChangesSubscriberTest Cache/PlatformChangesCollectorTest DependencyInjection/Compiler/PlatformChangesPassTest; do
+            phpunit --no-configuration --bootstrap vendor/autoload.php "vendor/se7enxweb/legacy-bridge/bundle/Tests/$test.php" || exit 1
+          done
