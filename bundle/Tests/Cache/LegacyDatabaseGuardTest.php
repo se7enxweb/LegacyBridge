@@ -10,6 +10,7 @@ use eZ\Bundle\EzPublishLegacyBundle\Cache\LegacyDatabaseGuard;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use SQLite3;
+use TypeError;
 
 class LegacyDatabaseGuardTest extends TestCase
 {
@@ -128,6 +129,9 @@ class LegacyDatabaseGuardTest extends TestCase
             if (++$attempts < 3) {
                 $database->ErrorNumber = 5;
                 $database->ErrorMessage = 'database is locked';
+                if ($attempts === 1) {
+                    throw new TypeError('count(): false given'); // Exponential stumbles over the empty result
+                }
             }
         });
         self::assertSame(3, $attempts);

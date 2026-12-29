@@ -83,18 +83,26 @@ class LegacyDatabaseGuard
             try {
                 $this->database->ErrorNumber = 0;
                 $piece();
-                if ($this->database->ErrorNumber) {
-                    throw new RuntimeException((string)$this->database->ErrorMessage, (int)$this->database->ErrorNumber);
+                if (!$this->database->ErrorNumber) {
+                    return;
                 }
-
-                return;
+                $e = $this->createNotedError();
             } catch (Throwable $e) {
-                if (!self::isBusy($e) || microtime(true) + $pause / 1000000 > $deadline) {
-                    throw $e;
+                if ($this->database->ErrorNumber && !self::isBusy($e)) {
+                    // the piece has stumbled over the empty result
+                    $e = $this->createNotedError($e);
                 }
+            }
+            if (!self::isBusy($e) || microtime(true) + $pause / 1000000 > $deadline) {
+                throw $e;
             }
             usleep(random_int(1000, $pause));
         }
+    }
+
+    private function createNotedError(?Throwable $previous = null): RuntimeException
+    {
+        return new RuntimeException((string)$this->database->ErrorMessage, (int)$this->database->ErrorNumber, $previous);
     }
 
     private static function isBusy(Throwable $e): bool
