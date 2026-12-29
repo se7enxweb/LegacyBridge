@@ -7,6 +7,7 @@
 namespace eZ\Bundle\EzPublishLegacyBundle\Routing;
 
 use Ibexa\Bundle\Core\Routing\DefaultRouter as BaseRouter;
+use Ibexa\Core\MVC\Symfony\SiteAccess;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Exception\ResourceNotFoundException;
 
@@ -38,6 +39,25 @@ class DefaultRouter extends BaseRouter
         }
 
         return $attributes;
+    }
+
+    /**
+     * In legacy_mode Exponential answers every path itself, and its page is user/login; it has no /login.
+     */
+    public function generate(string $name, array $parameters = [], int $referenceType = self::ABSOLUTE_PATH): string
+    {
+        $siteAccess = $parameters['siteaccess'] ?? null;
+        if ($siteAccess instanceof SiteAccess) {
+            $parameters['siteaccess'] = $siteAccess = $siteAccess->name;
+        }
+
+        $url = parent::generate($name, $parameters, $referenceType);
+        if ($name === 'login' && $this->configResolver->getParameter('legacy_mode', null, $siteAccess) === true) {
+            // The route of this bundle for user/login exists only in a project that imports its routes
+            $url = preg_replace('~(?<!/user)/login(?=[?#]|$)~', '/user/login', $url, 1);
+        }
+
+        return $url;
     }
 
     /**
