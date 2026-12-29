@@ -284,6 +284,32 @@ class SharedSessionTest extends TestCase
         self::assertNotSame($id, $session->getId());
     }
 
+    public function testSignOutInExponentialEndsTheSignInOnThePlatform(): void
+    {
+        $this->signInOnPlatform();
+        $session = $this->session(['eZUserLoggedInID' => self::EDITOR]);
+        $request = $this->request($session);
+        $listener = $this->listener();
+        $kernel = $this->createStub(HttpKernelInterface::class);
+
+        $listener->onKernelRequestAfterFirewall(new RequestEvent($kernel, $request, HttpKernelInterface::MAIN_REQUEST));
+        self::assertTrue($this->storage($request)->getSaveHandler()->destroy($session->getId()));
+        $listener->onKernelResponse(new ResponseEvent($kernel, $request, HttpKernelInterface::MAIN_REQUEST, new Response()));
+
+        self::assertNull($this->tokenStorage->getToken(), 'The firewall has nothing to keep in the session that follows');
+    }
+
+    public function testTheEndOfAnotherSessionLeavesTheSignIn(): void
+    {
+        $this->signInOnPlatform();
+        $session = $this->session(['eZUserLoggedInID' => self::EDITOR]);
+
+        $this->storage($this->request($session))->getSaveHandler()->destroy('another');
+
+        self::assertNotNull($this->tokenStorage->getToken());
+        self::assertSame(self::EDITOR, $session->get('eZUserLoggedInID'));
+    }
+
     public function testSignOutOnThePlatformEndsTheSignInInExponential(): void
     {
         $session = $this->session(['eZUserLoggedInID' => self::EDITOR, '_security_ibexa' => 'token']);
@@ -357,7 +383,7 @@ class SharedSessionTest extends TestCase
             $requestStack->push($request);
         }
 
-        return new LegacyRequestSessionStorage($requestStack);
+        return new LegacyRequestSessionStorage($requestStack, null, $this->tokenStorage);
     }
 
     private function sessionParameters(?Request $request): array

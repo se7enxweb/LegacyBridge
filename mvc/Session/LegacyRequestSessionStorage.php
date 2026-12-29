@@ -13,6 +13,7 @@ use Symfony\Component\HttpFoundation\Session\SessionBagInterface;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\HttpFoundation\Session\Storage\MetadataBag;
 use Symfony\Component\HttpFoundation\Session\Storage\SessionStorageInterface;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 
 /**
  * The session storage handed to the legacy kernel: the session of the main request.
@@ -24,7 +25,8 @@ class LegacyRequestSessionStorage implements SessionStorageInterface
 {
     public function __construct(
         private readonly RequestStack $requestStack,
-        private readonly ?SessionHandlerInterface $saveHandler = null
+        private readonly ?SessionHandlerInterface $saveHandler = null,
+        private readonly ?TokenStorageInterface $tokenStorage = null
     ) {
     }
 
@@ -93,7 +95,7 @@ class LegacyRequestSessionStorage implements SessionStorageInterface
      */
     public function getSaveHandler(): LegacyRequestSessionHandler
     {
-        return new LegacyRequestSessionHandler($this->hasSession() ? $this->getSession() : null, $this->saveHandler);
+        return new LegacyRequestSessionHandler($this->hasSession() ? $this->getSession() : null, $this->saveHandler, $this->tokenStorage);
     }
 
     /**
