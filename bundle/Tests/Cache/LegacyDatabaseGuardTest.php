@@ -26,6 +26,8 @@ class LegacyDatabaseGuardTest extends TestCase
             /** @var int */
             public $ErrorNumber = 0;
 
+            public $TransactionCounter = 0;
+
             /** @var string */
             public $ErrorMessage = '';
 
@@ -142,6 +144,57 @@ class LegacyDatabaseGuardTest extends TestCase
             $database->ErrorNumber = 10;
             $database->ErrorMessage = 'disk I/O error';
         });
+    }
+
+    public function testATransactionWhoseCommitWasRefusedDoesNotStayOpen(): void
+    {
+        $file = tempnam(sys_get_temp_dir(), 'guard');
+        try {
+            $connection = new SQLite3($file);
+            $connection->exec('PRAGMA journal_mode = DELETE; CREATE TABLE word (id INTEGER); INSERT INTO word VALUES (1)');
+            $reader = new SQLite3($file);
+            $reader->exec('BEGIN');
+            $rows = $reader->query('SELECT id FROM word');
+            $rows->fetchArray();
+
+            $database = $this->createDatabase(1, $connection);
+            $attempts = 0;
+            (new LegacyDatabaseGuard($database))->retry(static function () use ($database, $connection, $reader, $rows, &$attempts): void {
+                if (++$attempts === 2) {
+                    $rows->finalize();
+                    $reader->exec('COMMIT');
+                }
+                foreach (['BEGIN', 'INSERT INTO word VALUES (2)', 'COMMIT'] as $sql) {
+                    if (!@$connection->exec($sql)) {
+                        $database->ErrorNumber = $connection->lastErrorCode();
+                        $database->ErrorMessage = $connection->lastErrorMsg();
+                    }
+                }
+            });
+            self::assertSame(2, $attempts);
+
+            $platform = new SQLite3($file);
+            self::assertTrue($platform->exec('INSERT INTO word VALUES (3)'));
+            self::assertSame(3, $platform->querySingle('SELECT COUNT(*) FROM word'));
+        } finally {
+            unlink($file);
+        }
+    }
+
+    public function testAnOpenTransactionOfExponentialIsLeftAlone(): void
+    {
+        $connection = new SQLite3(':memory:');
+        $connection->exec('BEGIN');
+        $database = $this->createDatabase(1, $connection);
+        $database->TransactionCounter = 1;
+        try {
+            (new LegacyDatabaseGuard($database))->retry(static function (): void {
+                throw new RuntimeException('no such file');
+            });
+            self::fail('The error has to reach the caller.');
+        } catch (RuntimeException $e) {
+            self::assertTrue($connection->exec('COMMIT'));
+        }
     }
 
     public function testADatabaseThatStaysBusyIsReported(): void
