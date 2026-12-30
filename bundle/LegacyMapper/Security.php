@@ -11,6 +11,8 @@ use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 use eZ\Publish\Core\MVC\Legacy\Event\PostBuildKernelEvent;
 use eZ\Publish\Core\MVC\Legacy\Event\PreBuildKernelWebHandlerEvent;
 use eZ\Publish\Core\MVC\Legacy\LegacyEvents;
+use eZ\Publish\Core\MVC\Legacy\Session\PlatformSignIn;
+use eZSession;
 use ezpWebBasedKernelHandler;
 use eZUser;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
@@ -24,12 +26,12 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 class Security implements EventSubscriberInterface
 {
     /**
-     * @var \eZ\Publish\API\Repository\Repository
+     * @var \Ibexa\Contracts\Core\Repository\Repository
      */
     private $repository;
 
     /**
-     * @var \eZ\Publish\Core\MVC\ConfigResolverInterface
+     * @var \Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface
      */
     private $configResolver;
 
@@ -95,7 +97,20 @@ class Security implements EventSubscriberInterface
                 if ($legacyUser === null) {
                     return;
                 }
+
+                // The session is shared with siteaccesses in legacy_mode; there the user comes from Exponential
+                $signedInUserId = eZSession::issetkey(PlatformSignIn::USER_KEY, false) ? (int)eZSession::get(PlatformSignIn::USER_KEY) : 0;
+                $ownSignIn = $signedInUserId === (int)$userId && !eZSession::issetkey(PlatformSignIn::SESSION_KEY, false);
+                if ($signedInUserId !== (int)$userId) {
+                    foreach (PlatformSignIn::SIGN_IN_KEYS as $key) {
+                        eZSession::unsetkey($key, false);
+                    }
+                }
+
                 eZUser::setCurrentlyLoggedInUser($legacyUser, $legacyUser->attribute('contentobject_id'), eZUser::NO_SESSION_REGENERATE);
+                if (!$ownSignIn) {
+                    eZSession::set(PlatformSignIn::SESSION_KEY, (int)$userId);
+                }
             },
             false,
             false

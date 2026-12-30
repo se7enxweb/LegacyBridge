@@ -27,6 +27,14 @@ class LegacyToken implements TokenInterface
         $this->innerToken = $innerToken;
     }
 
+    /**
+     * A copy has a user of its own.
+     */
+    public function __clone()
+    {
+        $this->innerToken = clone $this->innerToken;
+    }
+
     public function __serialize(): array
     {
         return [$this->innerToken];
