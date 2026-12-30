@@ -67,6 +67,7 @@ class ControllerBaseCompatibilityPass implements CompilerPassInterface
         'ezpublish.api.storage_engine.legacy.connection' => 'ibexa.persistence.connection',
         'ezpublish.cache_pool' => 'ibexa.cache_pool',
         'ezpublish.spi.persistence.cache.locationHandler' => 'Ibexa\Core\Persistence\Cache\LocationHandler',
+        'ezpublish.spi.persistence.cache.objectStateHandler' => 'Ibexa\Core\Persistence\Cache\ObjectStateHandler',
         'ezpublish.api.service.field_type' => 'ibexa.api.service.field_type',
         // IO / image services
         'ezpublish.core.io.image_fieldtype.legacy_url_redecorator' => 'Ibexa\Core\IO\UrlRedecorator',

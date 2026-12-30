@@ -46,6 +46,6 @@ jobs:
           composer update --no-interaction --no-progress --no-plugins --no-scripts
       - name: Changes made through the Platform
         run: |
-          for test in EventListener/PlatformChangesSubscriberTest Cache/PlatformChangesCollectorTest Cache/LegacyDatabaseGuardTest DependencyInjection/Compiler/PlatformChangesPassTest; do
+          for test in EventListener/PlatformChangesSubscriberTest Cache/PlatformChangesCollectorTest Cache/LegacyDatabaseGuardTest Cache/LanguageAndStateCacheTest DependencyInjection/Compiler/PlatformChangesPassTest DependencyInjection/Compiler/ControllerBaseCompatibilityPassTest; do
             vendor/bin/phpunit --no-configuration --bootstrap vendor/autoload.php "bundle/Tests/$test.php" || exit 1
           done
