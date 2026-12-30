@@ -10,8 +10,8 @@ concurrency:
 
 env:
   COMPOSER_ROOT_VERSION: 6.0.x-dev
-  # The first core with the storage on MongoDB; its branch until that is part of 6.x
-  CORE_VERSION: 'dev-services-on-mongodb as 6.0.0.99'
+  # The first core with the storage on MongoDB
+  CORE_VERSION: '6.x-dev as 6.0.0.99'
   DOCTRINE_SCHEMA_VERSION: '6.x-dev'
 
 jobs:
