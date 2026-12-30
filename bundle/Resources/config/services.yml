@@ -246,6 +246,7 @@ services:
             - '@Ibexa\Core\Persistence\Cache\Identifier\CacheIdentifierGeneratorInterface'
             - '%ezpublish_legacy.clear_all_spi_cache_on_symfony_clear_cache%'
             - '%ezpublish_legacy.clear_all_spi_cache_from_legacy%'
+            - '@Ibexa\Core\Persistence\Cache\ObjectStateHandler'
         tags:
             - { name: kernel.cache_clearer }
         lazy: true
