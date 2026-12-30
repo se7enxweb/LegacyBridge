@@ -45,7 +45,7 @@ class LegacyWrapperInstallCommand extends Command
             )
             ->addOption('symlink', null, InputOption::VALUE_NONE, 'Symlinks the assets instead of copying it')
             ->addOption('relative', null, InputOption::VALUE_NONE, 'Make relative symlinks')
-            ->addOption('force', null, InputOption::VALUE_NONE, 'Force overwriting of existing directory (will be removed)')
+            ->addOption('force', null, InputOption::VALUE_NONE, 'Replace existing directories. Files that exist only there are kept')
             ->setDescription('Installs assets from eZ Publish legacy installation and wrapper scripts for front controllers (like index_cluster.php).')
             ->setHelp(
                 <<<EOT
@@ -85,12 +85,16 @@ EOT
 Make sure to backup this content and move it into corresponding legacy folder which will be setup to symlink / copy
 to this folder before you remove it, then re-run this command.
 
-If this folder and the other "$targetArg" directories can be safely overwritten, run this command with the <info>--force</info> option.
+With the <info>--force</info> option the folder is replaced. Its files are kept: those of "var" move into the legacy folder.
 
 EOT
 , OutputInterface::VERBOSITY_QUIET
 );
                 continue;
+            }
+
+            if (!is_link($targetDir) && is_dir($targetDir)) {
+                $this->keepFiles($targetDir, $originDir, $folder, $output);
             }
 
             $filesystem->remove($targetDir);
@@ -156,6 +160,108 @@ EOT;
         }
 
         return 0;
+    }
+
+    /**
+     * Keeps the files of a folder that is about to be replaced.
+     *
+     * The folder "var" holds what a site stores, for instance the images a database installer has copied: its files move
+     * to the same place in the legacy folder. A file that is already there with the same content needs nothing. All
+     * others, and those of the other folders, move out of the web root. An error ends the command before anything is
+     * removed: every file is then in one of the two places, and the command can be run again.
+     */
+    private function keepFiles(string $targetDir, string $originDir, string $folder, OutputInterface $output): void
+    {
+        $keepDir = sprintf('%s/var/legacy_assets_kept/%s-%s', dirname((string)realpath(dirname($targetDir))), $folder, date('Ymd-His'));
+        $moved = $kept = 0;
+
+        $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($targetDir, FilesystemIterator::SKIP_DOTS));
+        // The list first: the files are moved while it is read
+        foreach (array_keys(iterator_to_array($files)) as $file) {
+            $path = substr($file, strlen($targetDir) + 1);
+            $origin = "$originDir/$path";
+
+            if ($this->isSameFile($file, $origin)) {
+                continue;
+            }
+
+            if ($folder === 'var' && !file_exists($origin) && !is_link($origin)) {
+                $this->createDirectory(dirname($origin));
+                $this->moveFile($file, $origin);
+                ++$moved;
+                continue;
+            }
+
+            $this->filesystem->mkdir(dirname("$keepDir/$path"));
+            $this->moveFile($file, "$keepDir/$path");
+            ++$kept;
+        }
+
+        if ($moved > 0) {
+            $output->writeln("$moved file(s) of <comment>$targetDir</comment> moved to <comment>$originDir</comment>");
+        }
+        if ($kept > 0) {
+            $output->writeln("<comment>$kept file(s) of $targetDir differ from the legacy folder. They are kept in $keepDir</comment>", OutputInterface::VERBOSITY_QUIET);
+        }
+    }
+
+    /**
+     * Within one file system a file is moved in one step. To another one it is copied first, under a name of its own:
+     * a copy that breaks off, for instance on a full disk, never takes the place of the file.
+     */
+    private function moveFile(string $file, string $target): void
+    {
+        if (is_link($file) || stat($file)['dev'] === stat(dirname($target))['dev']) {
+            $this->filesystem->rename($file, $target);
+
+            return;
+        }
+
+        $copy = $target . '.part-' . bin2hex(random_bytes(4));
+        try {
+            $this->filesystem->copy($file, $copy, true);
+            clearstatcache(true, $copy);
+            if (filesize($copy) !== filesize($file)) {
+                throw new IOException(sprintf('"%s" was not copied completely to "%s".', $file, $target), 0, null, $file);
+            }
+            $this->filesystem->rename($copy, $target);
+        } catch (IOException $e) {
+            $this->filesystem->remove($copy);
+
+            throw $e;
+        }
+        $this->filesystem->remove($file);
+    }
+
+    private function isSameFile(string $file, string $origin): bool
+    {
+        if (!file_exists($file) || !file_exists($origin)) {
+            return false;
+        }
+
+        return realpath($file) === realpath($origin)
+            || (is_file($file) && is_file($origin) && filesize($file) === filesize($origin) && hash_file('sha256', $file) === hash_file('sha256', $origin));
+    }
+
+    /**
+     * Creates a directory, also where a link on the way leads to one that does not exist yet.
+     */
+    private function createDirectory(string $directory): void
+    {
+        if (is_dir($directory)) {
+            return;
+        }
+
+        $parent = dirname($directory);
+        $this->createDirectory($parent);
+        if (!is_link($directory)) {
+            $this->filesystem->mkdir($directory);
+
+            return;
+        }
+
+        $target = (string)readlink($directory);
+        $this->createDirectory($this->filesystem->isAbsolutePath($target) ? $target : realpath($parent) . '/' . $target);
     }
 
     private function isDirectoryEmpty($path)
