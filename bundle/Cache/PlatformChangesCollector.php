@@ -6,7 +6,6 @@
  */
 namespace eZ\Bundle\EzPublishLegacyBundle\Cache;
 
-use Doctrine\DBAL\Connection;
 use eZ\Publish\Core\MVC\Legacy\Kernel as LegacyKernel;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -26,8 +25,8 @@ final class PlatformChangesCollector
     /** @var \eZ\Bundle\EzPublishLegacyBundle\Cache\LegacyCacheUpdater */
     private $updater;
 
-    /** @var \Doctrine\DBAL\Connection */
-    private $connection;
+    /** @var \eZ\Bundle\EzPublishLegacyBundle\Cache\TransactionState */
+    private $transaction;
 
     /** @var string */
     private $legacyRootDir;
@@ -46,12 +45,12 @@ final class PlatformChangesCollector
 
     public function __construct(
         LegacyCacheUpdater $updater,
-        Connection $connection,
+        TransactionState $transaction,
         string $legacyRootDir,
         ?LoggerInterface $logger = null
     ) {
         $this->updater = $updater;
-        $this->connection = $connection;
+        $this->transaction = $transaction;
         $this->legacyRootDir = $legacyRootDir;
         $this->logger = $logger ?? new NullLogger();
         $this->changes = new PlatformChanges();
@@ -69,7 +68,7 @@ final class PlatformChangesCollector
      */
     public function rollback(): void
     {
-        if (!$this->connection->isTransactionActive()) {
+        if (!$this->transaction->isActive()) {
             $this->changes = new PlatformChanges();
         }
     }
@@ -83,7 +82,7 @@ final class PlatformChangesCollector
         if (
             $this->isUpdating
             || $this->changes->isEmpty()
-            || $this->connection->isTransactionActive()
+            || $this->transaction->isActive()
             || $this->isLegacyKernelRunning()
         ) {
             return;
@@ -105,7 +104,7 @@ final class PlatformChangesCollector
     public function finish(): void
     {
         $this->flush();
-        if ($this->isUpdating || $this->failedChanges->isEmpty() || $this->connection->isTransactionActive() || $this->isLegacyKernelRunning()) {
+        if ($this->isUpdating || $this->failedChanges->isEmpty() || $this->transaction->isActive() || $this->isLegacyKernelRunning()) {
             return;
         }
 
