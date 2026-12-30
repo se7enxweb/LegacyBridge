@@ -51,3 +51,7 @@ jobs:
           bundle/Tests/Cache/PlatformChangesCollectorTest.php
           bundle/Tests/Cache/LegacyDatabaseGuardTest.php
           bundle/Tests/DependencyInjection/Compiler/PlatformChangesPassTest.php
+      - name: Assets of Exponential in the web root
+        run: >
+          vendor/bin/phpunit --no-configuration --bootstrap vendor/autoload.php
+          bundle/Tests/Command/LegacyWrapperInstallCommandTest.php
