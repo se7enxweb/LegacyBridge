@@ -97,6 +97,8 @@ against the branch of the line they fix.
 
 ## Copyright
 
+Copyright (C) 1998 - 2026 Exponential Foundation and 7x; All rights reserved.
+
 - Copyright (C) 1999-2016 eZ Systems AS, the original authors, as stated in [LICENSE](LICENSE). Their
   work on this code base runs from 2012 to 2017.
 - Copyright (C) 2026 7x ([se7enx.com](https://se7enx.com)), for the changes made in this fork.
