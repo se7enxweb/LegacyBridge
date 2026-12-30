@@ -50,6 +50,7 @@ jobs:
           bundle/Tests/EventListener/PlatformChangesSubscriberTest.php
           bundle/Tests/Cache/PlatformChangesCollectorTest.php
           bundle/Tests/Cache/LegacyDatabaseGuardTest.php
+          bundle/Tests/Cache/LanguageAndStateCacheTest.php
           bundle/Tests/DependencyInjection/Compiler/PlatformChangesPassTest.php
       - name: Database shared with Exponential
         run: >
