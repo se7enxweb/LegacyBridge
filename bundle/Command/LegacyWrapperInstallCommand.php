@@ -167,7 +167,8 @@ EOT;
      *
      * The folder "var" holds what a site stores, for instance the images a database installer has copied: its files move
      * to the same place in the legacy folder. A file that is already there with the same content needs nothing. All
-     * others, and those of the other folders, move out of the web root. An error ends the command before anything is removed.
+     * others, and those of the other folders, move out of the web root. An error ends the command before anything is
+     * removed: every file is then in one of the two places, and the command can be run again.
      */
     private function keepFiles(string $targetDir, string $originDir, string $folder, OutputInterface $output): void
     {
@@ -186,13 +187,13 @@ EOT;
 
             if ($folder === 'var' && !file_exists($origin) && !is_link($origin)) {
                 $this->createDirectory(dirname($origin));
-                $this->filesystem->rename($file, $origin);
+                $this->moveFile($file, $origin);
                 ++$moved;
                 continue;
             }
 
             $this->filesystem->mkdir(dirname("$keepDir/$path"));
-            $this->filesystem->rename($file, "$keepDir/$path");
+            $this->moveFile($file, "$keepDir/$path");
             ++$kept;
         }
 
@@ -202,6 +203,34 @@ EOT;
         if ($kept > 0) {
             $output->writeln("<comment>$kept file(s) of $targetDir differ from the legacy folder. They are kept in $keepDir</comment>", OutputInterface::VERBOSITY_QUIET);
         }
+    }
+
+    /**
+     * Within one file system a file is moved in one step. To another one it is copied first, under a name of its own:
+     * a copy that breaks off, for instance on a full disk, never takes the place of the file.
+     */
+    private function moveFile(string $file, string $target): void
+    {
+        if (is_link($file) || stat($file)['dev'] === stat(dirname($target))['dev']) {
+            $this->filesystem->rename($file, $target);
+
+            return;
+        }
+
+        $copy = $target . '.part-' . bin2hex(random_bytes(4));
+        try {
+            $this->filesystem->copy($file, $copy, true);
+            clearstatcache(true, $copy);
+            if (filesize($copy) !== filesize($file)) {
+                throw new IOException(sprintf('"%s" was not copied completely to "%s".', $file, $target), 0, null, $file);
+            }
+            $this->filesystem->rename($copy, $target);
+        } catch (IOException $e) {
+            $this->filesystem->remove($copy);
+
+            throw $e;
+        }
+        $this->filesystem->remove($file);
     }
 
     private function isSameFile(string $file, string $origin): bool

@@ -9,6 +9,7 @@ namespace eZ\Bundle\EzPublishLegacyBundle\Tests\Command;
 use eZ\Bundle\EzPublishLegacyBundle\Command\LegacyWrapperInstallCommand;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\Filesystem\Exception\IOException;
 use Symfony\Component\Filesystem\Filesystem;
 
 /**
@@ -19,6 +20,8 @@ class LegacyWrapperInstallCommandTest extends TestCase
     private const IMAGE = 'var/site/storage/images/1/photo.jpg';
 
     private string $project;
+
+    private ?string $otherDisk = null;
 
     protected function setUp(): void
     {
@@ -31,7 +34,65 @@ class LegacyWrapperInstallCommandTest extends TestCase
 
     protected function tearDown(): void
     {
-        (new Filesystem())->remove($this->project);
+        (new Filesystem())->remove(array_filter([$this->project, $this->otherDisk]));
+    }
+
+    public function testARunThatBreaksOffLosesNoFile(): void
+    {
+        $contents = $this->writeImages();
+        $filesystem = new class() extends Filesystem {
+            public int $moves = 0;
+
+            public function rename(string $origin, string $target, bool $overwrite = false): void
+            {
+                if (++$this->moves === 3) {
+                    throw new IOException('Permission denied');
+                }
+                parent::rename($origin, $target, $overwrite);
+            }
+        };
+
+        $this->assertBreaksOff($filesystem);
+
+        self::assertFalse(is_link($this->project . '/public/var'));
+        self::assertCount(2, $this->images($this->project . '/ezpublish_legacy'));
+        self::assertCount(3, $this->images($this->project . '/public'));
+        self::assertEquals($contents, $this->images($this->project . '/public') + $this->images($this->project . '/ezpublish_legacy'));
+
+        $this->install(['--symlink' => true, '--relative' => true, '--force' => true]);
+        self::assertEquals($contents, $this->images($this->project . '/public'), 'The next run finishes the work');
+    }
+
+    public function testAFullDiskLeavesNoHalfFile(): void
+    {
+        $this->otherDisk = '/dev/shm/legacy-assets-' . bin2hex(random_bytes(6));
+        if (!@mkdir($this->otherDisk) || stat($this->otherDisk)['dev'] === stat($this->project)['dev']) {
+            self::markTestSkipped('There is no second file system.');
+        }
+        mkdir($this->project . '/ezpublish_legacy/var/site');
+        symlink($this->otherDisk, $this->project . '/ezpublish_legacy/var/site/storage');
+        $contents = $this->writeImages();
+        $filesystem = new class() extends Filesystem {
+            public int $copies = 0;
+
+            public function copy(string $originFile, string $targetFile, bool $overwriteNewerFiles = false): void
+            {
+                if (++$this->copies === 3) {
+                    file_put_contents($targetFile, 'hal');
+                    throw new IOException('No space left on device');
+                }
+                parent::copy($originFile, $targetFile, $overwriteNewerFiles);
+            }
+        };
+
+        $this->assertBreaksOff($filesystem);
+
+        self::assertCount(2, $this->images($this->project . '/ezpublish_legacy'), 'No part of a file stays');
+        self::assertEquals($contents, $this->images($this->project . '/public') + $this->images($this->project . '/ezpublish_legacy'));
+
+        $this->install(['--symlink' => true, '--relative' => true, '--force' => true]);
+        self::assertEquals($contents, $this->images($this->project . '/public'), 'The next run finishes the work');
+        self::assertDirectoryDoesNotExist($this->project . '/var/legacy_assets_kept');
     }
 
     public function testFilesOfVarMoveToTheLegacyFolder(): void
@@ -119,9 +180,45 @@ class LegacyWrapperInstallCommandTest extends TestCase
         self::assertDirectoryDoesNotExist($this->project . '/var/legacy_assets_kept');
     }
 
-    private function install(array $options): string
+    /**
+     * @return array<string, string> content by path
+     */
+    private function writeImages(): array
     {
-        $tester = new CommandTester(new LegacyWrapperInstallCommand(new Filesystem(), $this->project . '/ezpublish_legacy'));
+        for ($i = 1; $i <= 5; ++$i) {
+            $this->write("public/var/site/storage/images/$i.jpg", "image $i");
+        }
+
+        return $this->images($this->project . '/public');
+    }
+
+    /**
+     * @return array<string, string> content by path
+     */
+    private function images(string $root): array
+    {
+        $images = [];
+        foreach (glob($root . '/var/site/storage/images/*') ?: [] as $file) {
+            $images[basename($file)] = (string)file_get_contents($file);
+        }
+
+        return $images;
+    }
+
+    private function assertBreaksOff(Filesystem $filesystem): void
+    {
+        try {
+            $this->install(['--symlink' => true, '--relative' => true, '--force' => true], $filesystem);
+        } catch (IOException $e) {
+            return;
+        }
+
+        self::fail('The command has to end with the error.');
+    }
+
+    private function install(array $options, ?Filesystem $filesystem = null): string
+    {
+        $tester = new CommandTester(new LegacyWrapperInstallCommand($filesystem ?? new Filesystem(), $this->project . '/ezpublish_legacy'));
 
         self::assertSame(0, $tester->execute(['target' => $this->project . '/public'] + $options));
 
