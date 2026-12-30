@@ -9,8 +9,8 @@ namespace eZ\Bundle\EzPublishLegacyBundle\Tests\EventListener;
 use eZ\Bundle\EzPublishLegacyBundle\Cache\LegacyCacheUpdater;
 use eZ\Bundle\EzPublishLegacyBundle\Cache\PlatformChanges;
 use eZ\Bundle\EzPublishLegacyBundle\Cache\PlatformChangesCollector;
+use eZ\Bundle\EzPublishLegacyBundle\Cache\TransactionState;
 use eZ\Bundle\EzPublishLegacyBundle\EventListener\PlatformChangesSubscriber;
-use Doctrine\DBAL\Connection;
 use Ibexa\Contracts\Core\Persistence\Content\Handler as ContentHandler;
 use Ibexa\Contracts\Core\Persistence\Content\Location as PersistenceLocation;
 use Ibexa\Contracts\Core\Persistence\Content\Location\Handler as LocationHandler;
@@ -62,7 +62,7 @@ class PlatformChangesSubscriberTest extends TestCase
 
         $dispatcher = new EventDispatcher();
         $dispatcher->addSubscriber(new PlatformChangesSubscriber(
-            new PlatformChangesCollector($updater, $this->createMock(Connection::class), $legacyRootDir),
+            new PlatformChangesCollector($updater, $this->createMock(TransactionState::class), $legacyRootDir),
             $this->createPersistenceHandler()
         ));
         foreach ($events as [$class, $values]) {

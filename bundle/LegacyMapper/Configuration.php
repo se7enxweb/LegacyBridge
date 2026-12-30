@@ -123,6 +123,10 @@ class Configuration implements EventSubscriberInterface
 
         $databaseSettings = $this->legacyDbHandler->getParams();
         $settings = [];
+        if (isset($databaseSettings[MongoDbSettings::URL_PARAMETER])) {
+            $settings = MongoDbSettings::fromUrl($databaseSettings[MongoDbSettings::URL_PARAMETER]);
+            $databaseSettings = [];
+        }
         foreach (
             [
                 'host' => 'Server',

@@ -1,0 +1,61 @@
+name: MongoDB
+
+on:
+  pull_request: ~
+  workflow_dispatch: ~
+
+concurrency:
+  group: mongodb-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  COMPOSER_ROOT_VERSION: 6.0.x-dev
+  # The first core with the storage on MongoDB
+  CORE_VERSION: '6.x-dev as 6.0.0.99'
+  DOCTRINE_SCHEMA_VERSION: '6.x-dev'
+
+jobs:
+  tests:
+    name: MongoDB ${{ matrix.mongodb }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        mongodb: ['5.0', '8.0']
+    env:
+      MONGODB_URL: mongodb://127.0.0.1:27017/bridge_test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start a replica set with one member
+        run: |
+          shell='$(command -v mongosh || command -v mongo) --quiet --eval'
+          docker run -d --name replica -p 27017:27017 mongo:${{ matrix.mongodb }} --replSet rs0 --bind_ip_all
+          for try in $(seq 1 60); do
+              docker exec replica sh -c "$shell 'db.runCommand({ ping: 1 }).ok'" && break
+              sleep 1
+          done
+          docker exec replica sh -c "$shell 'rs.initiate({ _id: \"rs0\", members: [{ _id: 0, host: \"127.0.0.1:27017\" }] })'"
+          for try in $(seq 1 60); do
+              [ "$(docker exec replica sh -c "$shell 'db.hello().isWritablePrimary'")" = true ] && exit 0
+              sleep 1
+          done
+          echo "::error::The replica set has no primary"
+          exit 1
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          coverage: none
+          extensions: mongodb, gd, curl, intl, xsl, xml, mbstring, pdo_sqlite, sqlite3
+          tools: composer
+      # As in lint.yml: the tools in require-dev belong to older PHP versions
+      - name: Install
+        run: |
+          composer config -g github-oauth.github.com "${{ github.token }}"
+          composer remove --dev --no-update friendsofphp/php-cs-fixer matthiasnoback/symfony-dependency-injection-test mikey179/vfsstream
+          composer require --no-update "se7enxweb/exponential-platform-dxp-core:${CORE_VERSION}" "se7enxweb/doctrine-schema:${DOCTRINE_SCHEMA_VERSION}"
+          composer require --dev --no-update phpunit/phpunit:^11.5
+          composer update --no-interaction --no-progress --no-plugins --no-scripts
+      - run: >
+          vendor/bin/phpunit --no-configuration --bootstrap vendor/autoload.php --fail-on-skipped
+          bundle/Tests/MongoDb bundle/Tests/LegacyMapper/MongoDbSettingsTest.php

@@ -6,10 +6,10 @@
  */
 namespace eZ\Bundle\EzPublishLegacyBundle\Tests\Cache;
 
-use Doctrine\DBAL\Connection;
 use eZ\Bundle\EzPublishLegacyBundle\Cache\LegacyCacheUpdater;
 use eZ\Bundle\EzPublishLegacyBundle\Cache\PlatformChanges;
 use eZ\Bundle\EzPublishLegacyBundle\Cache\PlatformChangesCollector;
+use eZ\Bundle\EzPublishLegacyBundle\Cache\TransactionState;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -35,8 +35,8 @@ class PlatformChangesCollectorTest extends TestCase
             touch($legacyRootDir . '/var/autoload/ezp_extension.php');
         }
 
-        $connection = $this->createMock(Connection::class);
-        $connection->method('isTransactionActive')->willReturnCallback(function (): bool {
+        $transaction = $this->createMock(TransactionState::class);
+        $transaction->method('isActive')->willReturnCallback(function (): bool {
             return $this->isTransactionActive;
         });
         $updater = $this->createMock(LegacyCacheUpdater::class);
@@ -49,7 +49,7 @@ class PlatformChangesCollectorTest extends TestCase
             return new PlatformChanges();
         });
 
-        return new PlatformChangesCollector($updater, $connection, $legacyRootDir, $logger);
+        return new PlatformChangesCollector($updater, $transaction, $legacyRootDir, $logger);
     }
 
     private static function createChanges(int $contentId): PlatformChanges

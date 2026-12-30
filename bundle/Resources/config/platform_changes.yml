@@ -14,12 +14,19 @@ services:
             - "%ezpublish_legacy.platform_changes.limit%"
             - "@?logger"
 
+    ezpublish_legacy.platform_changes.transaction:
+        class: eZ\Bundle\EzPublishLegacyBundle\Cache\TransactionState
+        public: false
+        arguments:
+            - "@ezpublish.api.storage_engine.legacy.connection"
+            - '@?Ibexa\Core\Persistence\Legacy\MongoDb\ConnectionProvider'
+
     ezpublish_legacy.platform_changes.collector:
         class: eZ\Bundle\EzPublishLegacyBundle\Cache\PlatformChangesCollector
         public: false
         arguments:
             - "@ezpublish_legacy.platform_changes.updater"
-            - "@ezpublish.api.storage_engine.legacy.connection"
+            - "@ezpublish_legacy.platform_changes.transaction"
             - "%ezpublish_legacy.root_dir%"
             - "@?logger"
 
