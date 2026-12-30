@@ -228,6 +228,8 @@ class Configuration implements EventSubscriberInterface
         $ezpEvent->attach('content/section/cache', [$this->persistenceCachePurger, 'section']);
         $ezpEvent->attach('user/cache/all', [$this->persistenceCachePurger, 'user']);
         $ezpEvent->attach('content/translations/cache', [$this->persistenceCachePurger, 'languages']);
+        $ezpEvent->attach('content/state/cache', [$this->persistenceCachePurger, 'state']);
+        $ezpEvent->attach('content/state/group/cache', [$this->persistenceCachePurger, 'stateGroup']);
         $ezpEvent->attach('content/state/assign', [$this->persistenceCachePurger, 'stateAssign']);
 
         // Register image alias removal listeners
