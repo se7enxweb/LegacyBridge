@@ -9,6 +9,8 @@ namespace eZ\Bundle\EzPublishLegacyBundle\Cache;
 use Symfony\Component\Cache\Adapter\TagAwareAdapterInterface;
 use Symfony\Component\HttpKernel\CacheClearer\CacheClearerInterface;
 use Ibexa\Contracts\Core\Persistence\Content\Location\Handler as LocationHandlerInterface;
+use Ibexa\Contracts\Core\Persistence\Content\ObjectState\Handler as ObjectStateHandlerInterface;
+use Ibexa\Contracts\Core\Repository\Exceptions\NotFoundException;
 use Ibexa\Core\Base\Exceptions\InvalidArgumentType;
 use Ibexa\Core\Persistence\Cache\Identifier\CacheIdentifierGeneratorInterface;
 
@@ -29,6 +31,10 @@ class PersistenceCachePurger implements CacheClearerInterface
     private const TYPE_GROUP_IDENTIFIER = 'type_group';
     private const SECTION_IDENTIFIER = 'section';
     private const LANGUAGE_IDENTIFIER = 'language';
+    private const LANGUAGE_LIST_IDENTIFIER = 'language_list';
+    private const STATE_IDENTIFIER = 'state';
+    private const STATE_GROUP_IDENTIFIER = 'state_group';
+    private const STATE_GROUP_ALL_IDENTIFIER = 'state_group_all';
     private const USER_IDENTIFIER = 'user';
 
     use Switchable;
@@ -47,6 +53,11 @@ class PersistenceCachePurger implements CacheClearerInterface
      * @var \Ibexa\Core\Persistence\Cache\Identifier\CacheIdentifierGeneratorInterface
      */
     protected $cacheIdentifierGenerator;
+
+    /**
+     * @var \Ibexa\Contracts\Core\Persistence\Content\ObjectState\Handler|null
+     */
+    private $objectStateHandler;
 
     /**
      * Avoid clearing sub elements if all cache is already cleared, avoids redundant calls to cache.
@@ -71,19 +82,22 @@ class PersistenceCachePurger implements CacheClearerInterface
      * @param \Symfony\Component\Cache\Adapter\TagAwareAdapterInterface $cache
      * @param \eZ\Publish\SPI\Persistence\Content\Location\Handler $locationHandler (using SPI cache instance so calls are cached)
      * @param \Ibexa\Core\Persistence\Cache\Identifier\CacheIdentifierGeneratorInterface $cacheIdentifierGenerator
+     * @param \Ibexa\Contracts\Core\Persistence\Content\ObjectState\Handler|null $objectStateHandler Finds the group of a new object state
      */
     public function __construct(
         TagAwareAdapterInterface $cache,
         LocationHandlerInterface $locationHandler,
         CacheIdentifierGeneratorInterface $cacheIdentifierGenerator,
         bool $clearAllSPICacheOnSymfonyClearCache = true,
-        bool $clearAllSPICacheFromLegacy = true
+        bool $clearAllSPICacheFromLegacy = true,
+        ?ObjectStateHandlerInterface $objectStateHandler = null
     ) {
         $this->cache = $cache;
         $this->locationHandler = $locationHandler;
         $this->cacheIdentifierGenerator = $cacheIdentifierGenerator;
         $this->clearAllSPICacheOnSymfonyClearCache = $clearAllSPICacheOnSymfonyClearCache;
         $this->clearAllSPICacheFromLegacy = $clearAllSPICacheFromLegacy;
+        $this->objectStateHandler = $objectStateHandler;
     }
 
     /**
@@ -310,7 +324,7 @@ class PersistenceCachePurger implements CacheClearerInterface
     /**
      * Clear language persistence cache by id.
      *
-     * In legacy kernel used when editing language, so there is always an id.
+     * In legacy kernel used when adding or removing languages, so there is always an id.
      *
      * @param array|int $ids
      */
@@ -326,7 +340,77 @@ class PersistenceCachePurger implements CacheClearerInterface
             $tags[] = $this->cacheIdentifierGenerator->generateTag(self::LANGUAGE_IDENTIFIER, [$id]);
         }
 
+        // The list has the tags of the languages in it only, so a new language does not clear it
+        $this->cache->deleteItems([
+            $this->cacheIdentifierGenerator->generateKey(self::LANGUAGE_LIST_IDENTIFIER, [], true),
+        ]);
         $this->cache->invalidateTags($tags);
+    }
+
+    /**
+     * Clear object state persistence cache by id.
+     *
+     * In legacy kernel used when an object state was added or edited, so there is always an id.
+     *
+     * @param int $id
+     *
+     * @throws \Ibexa\Core\Base\Exceptions\InvalidArgumentType On invalid $id type
+     */
+    public function state($id)
+    {
+        if ($this->allCleared === true || $this->isSwitchedOff()) {
+            return;
+        }
+
+        if (!is_scalar($id)) {
+            throw new InvalidArgumentType('$id', 'int', $id);
+        }
+
+        $this->cache->invalidateTags([
+            $this->cacheIdentifierGenerator->generateTag(self::STATE_IDENTIFIER, [$id]),
+        ]);
+
+        // The list of states of a group has the tags of the states in it only, so a new state does not clear it
+        if ($this->objectStateHandler === null) {
+            return;
+        }
+
+        try {
+            $groupId = $this->objectStateHandler->load((int)$id)->groupId;
+        } catch (NotFoundException $e) {
+            return;
+        }
+
+        $this->cache->invalidateTags([
+            $this->cacheIdentifierGenerator->generateTag(self::STATE_GROUP_IDENTIFIER, [$groupId]),
+        ]);
+    }
+
+    /**
+     * Clear object state group persistence cache by id.
+     *
+     * In legacy kernel used when an object state group was added, edited or removed, so there is always an id.
+     *
+     * @param int $id
+     *
+     * @throws \Ibexa\Core\Base\Exceptions\InvalidArgumentType On invalid $id type
+     */
+    public function stateGroup($id)
+    {
+        if ($this->allCleared === true || $this->isSwitchedOff()) {
+            return;
+        }
+
+        if (!is_scalar($id)) {
+            throw new InvalidArgumentType('$id', 'int', $id);
+        }
+
+        $this->cache->deleteItems([
+            $this->cacheIdentifierGenerator->generateKey(self::STATE_GROUP_ALL_IDENTIFIER, [], true),
+        ]);
+        $this->cache->invalidateTags([
+            $this->cacheIdentifierGenerator->generateTag(self::STATE_GROUP_IDENTIFIER, [$id]),
+        ]);
     }
 
     /**
