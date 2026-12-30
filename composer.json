@@ -32,6 +32,9 @@
         "matthiasnoback/symfony-dependency-injection-test": "^4.0",
         "mikey179/vfsstream": "~1.6"
     },
+    "suggest": {
+        "mongodb/mongodb": "Exponential connects to MongoDB with this library. Needed only if the address of the database starts with mongodb://, together with the PHP extension mongodb. Install it with: composer require mongodb/mongodb"
+    },
     "autoload": {
         "psr-4": {
             "eZ\\Bundle\\EzPublishLegacyBundle\\": "bundle/",
