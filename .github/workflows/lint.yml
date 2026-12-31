@@ -64,3 +64,7 @@ jobs:
         run: >
           vendor/bin/phpunit --no-configuration --bootstrap vendor/autoload.php
           bundle/Tests/Command/LegacyWrapperInstallCommandTest.php
+      - name: Console commands are created on demand
+        run: >
+          vendor/bin/phpunit --no-configuration --bootstrap vendor/autoload.php
+          bundle/Tests/Command/CommandsAreCreatedOnDemandTest.php

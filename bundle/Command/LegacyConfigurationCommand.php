@@ -8,6 +8,7 @@ namespace eZ\Bundle\EzPublishLegacyBundle\Command;
 
 use eZ\Bundle\EzPublishLegacyBundle\SetupWizard\ConfigurationConverter;
 use eZ\Bundle\EzPublishLegacyBundle\SetupWizard\ConfigurationDumper;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -17,6 +18,11 @@ use Ibexa\Core\MVC\Symfony\ConfigDumperInterface;
 use eZ\Publish\Core\MVC\Legacy\Kernel\Loader;
 use Symfony\Component\HttpKernel\KernelInterface;
 
+#[AsCommand(
+    name: 'exponential:legacy:configure',
+    description: 'Creates the ezpublish 5 configuration based on an existing ezpublish_legacy',
+    aliases: ['ezpublish:configure'],
+)]
 class LegacyConfigurationCommand extends Command
 {
     /** @var Loader */

@@ -6,6 +6,7 @@
  */
 namespace eZ\Bundle\EzPublishLegacyBundle\Command;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputOption;
@@ -15,6 +16,11 @@ use Symfony\Component\Filesystem\Exception\IOException;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Finder\Finder;
 
+#[AsCommand(
+    name: 'exponential:legacy:symlink',
+    description: 'Installs legacy project settings and design files from "src" to corresponding folders in ezpublish_legacy/',
+    aliases: ['ezpublish:legacy:symlink'],
+)]
 class LegacySrcSymlinkCommand extends Command
 {
     /** @var Filesystem */
