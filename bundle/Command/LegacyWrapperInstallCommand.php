@@ -6,6 +6,7 @@
  */
 namespace eZ\Bundle\EzPublishLegacyBundle\Command;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputOption;
@@ -18,6 +19,11 @@ use FilesystemIterator;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
+#[AsCommand(
+    name: 'exponential:legacy:assets-install',
+    description: 'Installs assets from eZ Publish legacy installation and wrapper scripts for front controllers (like index_cluster.php).',
+    aliases: ['ezpublish:legacy:assets_install'],
+)]
 class LegacyWrapperInstallCommand extends Command
 {
     /** @var Filesystem */

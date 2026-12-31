@@ -8,6 +8,7 @@ namespace eZ\Bundle\EzPublishLegacyBundle\Command;
 
 use eZ\Bundle\EzPublishLegacyBundle\LegacyBundles\LegacyExtensionsLocator;
 use RuntimeException;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Input\InputInterface;
@@ -17,6 +18,11 @@ use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\HttpKernel\KernelInterface;
 
+#[AsCommand(
+    name: 'exponential:legacy:install-extensions',
+    description: 'Installs legacy extensions (default: symlink) defined in Symfony bundles into ezpublish_legacy/extensions',
+    aliases: ['ezpublish:legacybundles:install_extensions'],
+)]
 class LegacyBundleInstallCommand extends Command
 {
     /** @var LegacyExtensionsLocator */
