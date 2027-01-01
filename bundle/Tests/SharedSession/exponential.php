@@ -85,7 +85,7 @@ if (!class_exists('eZUser', false)) {
 
         public static function currentUser(): self
         {
-            return new self(self::$sessionIsEnded ? self::ANONYMOUS : (int)eZSession::get('eZUserLoggedInID', self::ANONYMOUS));
+            return new self(self::$sessionIsEnded || ($GLOBALS['eZSiteBasics']['session-required'] ?? true) === false ? self::ANONYMOUS : (int)eZSession::get('eZUserLoggedInID', self::ANONYMOUS));
         }
 
         public static function setCurrentlyLoggedInUser(self $user, int $id, int $flags = 0): void
