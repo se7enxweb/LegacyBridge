@@ -119,7 +119,8 @@ class SharedSessionListener implements EventSubscriberInterface
 
     /**
      * The user signed in in Exponential, as Exponential says it: it ends a session that is no longer valid, for
-     * instance after the password was changed. 0 when nobody is signed in.
+     * instance after the password was changed. 0 when nobody is signed in, and for a request that Exponential answers
+     * without the session, such as an image made on demand: the sign-in stays, and the next request asks again.
      */
     private function getLegacyUserId(Request $request): int
     {
@@ -131,7 +132,12 @@ class SharedSessionListener implements EventSubscriberInterface
         }
 
         $legacyUserId = ($this->legacyKernelClosure)()->runCallback(
-            static function (): int {
+            static function (): ?int {
+                // Exponential's own word for this request. Whether its session runs says less: it also ends by a sign-out.
+                if (($GLOBALS['eZSiteBasics']['session-required'] ?? true) === false) {
+                    return null;
+                }
+
                 $user = eZUser::currentUser();
 
                 return $user->isAnonymous() ? 0 : (int)$user->attribute('contentobject_id');
@@ -143,6 +149,6 @@ class SharedSessionListener implements EventSubscriberInterface
             $session->set(PlatformSignIn::USER_KEY, $anonymousUserId);
         }
 
-        return $legacyUserId;
+        return (int)$legacyUserId;
     }
 }
