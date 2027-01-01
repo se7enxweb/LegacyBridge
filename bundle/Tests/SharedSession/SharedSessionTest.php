@@ -62,6 +62,7 @@ class SharedSessionTest extends TestCase
         $this->tokenStorage = new TokenStorage();
         eZUser::$sessionIsEnded = false;
         eZSession::$session = null;
+        unset($GLOBALS['eZSiteBasics']);
     }
 
     public function testExponentialGetsTheSessionOfTheRequest(): void
@@ -123,6 +124,33 @@ class SharedSessionTest extends TestCase
         self::assertSame(self::ANONYMOUS, $this->userAtFirewall($this->request($session)));
         self::assertSame(self::ANONYMOUS, $session->get('eZUserLoggedInID'));
         self::assertSame(self::ANONYMOUS, $this->currentUserId, 'At the end of all listeners');
+    }
+
+    public function testARequestWithoutTheSessionLeavesTheSignIn(): void
+    {
+        $session = $this->session(['eZUserLoggedInID' => self::EDITOR]);
+
+        $GLOBALS['eZSiteBasics'] = ['session-required' => false];
+        self::assertSame(self::ANONYMOUS, $this->userAtFirewall($this->request($session)));
+        self::assertSame(self::EDITOR, $session->get('eZUserLoggedInID'));
+
+        $GLOBALS['eZSiteBasics'] = ['session-required' => true];
+        $this->currentUserId = self::ANONYMOUS;
+        self::assertSame(self::EDITOR, $this->userAtFirewall($this->request($session)), 'The next request');
+    }
+
+    public function testAnEndedSessionEndsAtTheRequestAfterOneWithoutTheSession(): void
+    {
+        eZUser::$sessionIsEnded = true;
+        $session = $this->session(['eZUserLoggedInID' => self::EDITOR]);
+
+        $GLOBALS['eZSiteBasics'] = ['session-required' => false];
+        self::assertSame(self::ANONYMOUS, $this->userAtFirewall($this->request($session)));
+
+        $GLOBALS['eZSiteBasics'] = ['session-required' => true];
+        $this->currentUserId = self::ANONYMOUS;
+        self::assertSame(self::ANONYMOUS, $this->userAtFirewall($this->request($session)));
+        self::assertSame(self::ANONYMOUS, $session->get('eZUserLoggedInID'));
     }
 
     public function testOtherValuesOfTheSessionStay(): void
